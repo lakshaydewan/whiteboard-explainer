@@ -1,0 +1,367 @@
+{
+  "slug": "rate-limiting",
+  "title": "Why the sale said 429",
+  "topic": "Rate limiting",
+  "coverNote": "Asked in every backend interview",
+  "terms": [
+    {
+      "term": "API",
+      "plain": "the server's front door your app knocks on to ask for things"
+    },
+    {
+      "term": "request",
+      "plain": "one knock on that door"
+    },
+    {
+      "term": "bot",
+      "plain": "a small program that taps for you, very fast"
+    },
+    {
+      "term": "rate limit",
+      "plain": "a cap on how many requests one user can send in a window of time"
+    },
+    {
+      "term": "429",
+      "plain": "the error code that means too many requests"
+    },
+    {
+      "term": "token bucket",
+      "plain": "a bucket of tokens per user; each request spends one, a tap refills it"
+    }
+  ],
+  "post": {
+    "caption": "Ever got a 429 during a sale? That's a rate limit, and it's what kept the site alive. Here's how it works with a token bucket, why a simple counter fails, and how GitHub and Stripe use it. Save this for your next backend interview.",
+    "hashtags": [
+      "#systemdesign",
+      "#ratelimiting",
+      "#backend",
+      "#softwareengineering",
+      "#codinginterview",
+      "#api"
+    ]
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "title": "Why did the sale say 429?",
+      "narration": "You tap Buy Now in a sale and get 429, too many requests. That's not a bug. It saved the site.",
+      "big": "429",
+      "annotation": "too many requests",
+      "note": "Not a bug. It saved the site.",
+      "cues": {
+        "big": "429",
+        "annotation": "too",
+        "note": "bug",
+        "icon": "tap"
+      },
+      "icon": "phone"
+    },
+    {
+      "type": "screen",
+      "title": "Noon, Diwali sale",
+      "device": "phone",
+      "app": "ShopKart",
+      "narration": "Say it's a Diwali sale on a shopping app. At noon, one person runs a bot, a small program that taps Buy Now five hundred times a second.",
+      "rows": [
+        {
+          "text": "Diwali sale is live",
+          "cue": "diwali",
+          "icon": "store"
+        },
+        {
+          "text": "iPhone at 40% off",
+          "tone": "accent",
+          "cue": "noon",
+          "icon": "phone"
+        },
+        {
+          "text": "Bot: 500 taps/sec",
+          "tone": "bad",
+          "cue": "bot",
+          "icon": "robot"
+        }
+      ],
+      "note": "one person, 500 taps a second",
+      "cues": {
+        "card": "say",
+        "note": "five"
+      }
+    },
+    {
+      "type": "flow",
+      "title": "First, what's an API?",
+      "narration": "First, the basics. Your app talks to the server through an API, its front door. Each knock on that door is called a request.",
+      "nodes": [
+        {
+          "label": "Your app",
+          "cue": "app",
+          "icon": "phone"
+        },
+        {
+          "label": "API",
+          "sub": "the server's front door",
+          "accent": true,
+          "cue": "API",
+          "icon": "door"
+        },
+        {
+          "label": "Server",
+          "sub": "does the work",
+          "cue": "knock",
+          "icon": "server"
+        }
+      ],
+      "links": [
+        "request",
+        ""
+      ]
+    },
+    {
+      "type": "meter",
+      "title": "Too many knocks",
+      "narration": "Bots like that push traffic to twenty five thousand requests a second. The servers handle ten thousand. Past that line, the site crashes for everyone.",
+      "label": "requests per second",
+      "to": 25,
+      "unit": "k",
+      "limit": 10,
+      "limitLabel": "servers handle 10k",
+      "note": "Past the line, the site crashes for everyone.",
+      "cues": {
+        "start": "traffic",
+        "limit": "handle",
+        "note": "past"
+      },
+      "icon": "server"
+    },
+    {
+      "type": "define",
+      "title": "The fix: a rate limit",
+      "narration": "The fix is a rate limit, a cap on how many requests one user can send in a window of time.",
+      "term": "Rate limit",
+      "definition": "A cap on how many requests one user can send in a window of time.",
+      "cues": {
+        "term": "rate",
+        "definition": "cap"
+      },
+      "icon": "shield"
+    },
+    {
+      "type": "analogy",
+      "title": "Like a bouncer",
+      "narration": "Think of a bouncer at a club door. He's your rate limiter. Guests are your requests. The club is your server, and it never gets too packed.",
+      "left": "At a club",
+      "right": "On ShopKart",
+      "pairs": [
+        {
+          "from": {
+            "icon": "guard",
+            "label": "Bouncer",
+            "cue": "bouncer"
+          },
+          "to": {
+            "icon": "funnel",
+            "label": "Rate limiter",
+            "cue": "limiter"
+          }
+        },
+        {
+          "from": {
+            "icon": "users",
+            "label": "Guests",
+            "cue": "guests"
+          },
+          "to": {
+            "icon": "phone",
+            "label": "Requests",
+            "cue": "requests"
+          }
+        },
+        {
+          "from": {
+            "icon": "house",
+            "label": "The club",
+            "cue": "club"
+          },
+          "to": {
+            "icon": "server",
+            "label": "Your server",
+            "cue": "server"
+          }
+        }
+      ]
+    },
+    {
+      "type": "traffic",
+      "title": "Where it sits",
+      "mode": "filter",
+      "narration": "Each shopper's request now passes a limiter before the API. When the bot floods it, extras bounce back with a 429. Normal taps still go through.",
+      "source": {
+        "label": "Shoppers",
+        "cue": "shopper",
+        "icon": "users"
+      },
+      "middle": {
+        "label": "Rate limiter",
+        "cue": "limiter",
+        "icon": "funnel"
+      },
+      "targets": [
+        {
+          "label": "API",
+          "cue": "API",
+          "icon": "server"
+        }
+      ],
+      "reject": "429 Too Many",
+      "cues": {
+        "burst": "floods"
+      }
+    },
+    {
+      "type": "bucket",
+      "title": "A bucket of tokens",
+      "mode": "spend",
+      "narration": "It counts with a token bucket, one per user. Each request spends a token. A flood empties it, and a tap slowly drips new ones back in.",
+      "label": "Token bucket",
+      "capacity": 8,
+      "unit": "tokens left",
+      "in": "requests",
+      "out": "API",
+      "reject": "429 Too Many",
+      "refill": "+1 token every second",
+      "cues": {
+        "bucket": "bucket",
+        "start": "each",
+        "burst": "flood"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Humans never notice",
+      "narration": "A typical bucket holds ten tokens and refills one a second. Shoppers never notice. The bot hits the wall.",
+      "value": "10",
+      "label": "tokens, refilling 1 per second",
+      "note": "Humans never notice. Bots hit the wall.",
+      "cues": {
+        "value": "ten",
+        "label": "refills",
+        "note": "bot"
+      },
+      "icon": "robot"
+    },
+    {
+      "type": "compare",
+      "title": "Why not just count?",
+      "narration": "The obvious fix is a counter that resets each minute. But a bot can send a hundred at 11:59 and a hundred at 12:00. A bucket has no reset.",
+      "left": {
+        "title": "Minute counter",
+        "points": [
+          "resets every minute",
+          "2x burst at the reset"
+        ],
+        "tone": "bad",
+        "icon": "clock"
+      },
+      "right": {
+        "title": "Token bucket",
+        "points": [
+          "refills bit by bit",
+          "no reset to game"
+        ],
+        "tone": "good",
+        "icon": "bucket"
+      },
+      "verdict": "A bucket can't be gamed at the reset",
+      "cues": {
+        "left": "counter",
+        "right": "bucket",
+        "verdict": "reset."
+      }
+    },
+    {
+      "type": "screen",
+      "title": "Back to the sale",
+      "device": "phone",
+      "app": "ShopKart",
+      "narration": "Back to the sale. The bot gets ten taps, then a 429. Real shoppers like Priya get their orders, and the site stays up.",
+      "rows": [
+        {
+          "text": "Bot: blocked",
+          "tone": "bad",
+          "cue": "bot",
+          "icon": "robot"
+        },
+        {
+          "text": "Priya: order placed",
+          "tone": "good",
+          "cue": "priya",
+          "icon": "user"
+        },
+        {
+          "text": "Sale still live",
+          "tone": "accent",
+          "cue": "site",
+          "icon": "store"
+        }
+      ],
+      "status": "Site up, 0 crashes",
+      "statusTone": "good",
+      "cues": {
+        "card": "back",
+        "status": "stays"
+      }
+    },
+    {
+      "type": "uses",
+      "title": "Where you've met it",
+      "narration": "GitHub allows five thousand API requests an hour. Stripe guards payments with token buckets. Your bank's OTP page locks after a few wrong tries.",
+      "items": [
+        {
+          "name": "GitHub",
+          "use": "5,000 API requests an hour",
+          "cue": "github",
+          "icon": "code"
+        },
+        {
+          "name": "Stripe",
+          "use": "token buckets guard payments",
+          "cue": "stripe",
+          "icon": "card"
+        },
+        {
+          "name": "Bank OTP",
+          "use": "locks after a few wrong tries",
+          "cue": "bank",
+          "icon": "bank"
+        }
+      ]
+    },
+    {
+      "type": "takeaway",
+      "title": "Say this in the interview",
+      "narration": "A rate limit caps requests per user, usually with a token bucket that refills steadily. Too strict, and real users get blocked. What limit would you set on a login page?",
+      "line": "A rate limit caps requests per user, usually with a token bucket that refills steadily.",
+      "key": "Too strict blocks real users.",
+      "cta": "Your login limit? Comment",
+      "cues": {
+        "line": "rate",
+        "key": "strict",
+        "cta": "what"
+      },
+      "recap": [
+        {
+          "icon": "robot",
+          "label": "bot floods"
+        },
+        {
+          "icon": "bucket",
+          "label": "token bucket"
+        },
+        {
+          "icon": "store",
+          "label": "site stays up"
+        }
+      ]
+    }
+  ]
+}

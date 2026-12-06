@@ -1,0 +1,4319 @@
+{
+ "slug": "rate-limiting",
+ "title": "Why the sale said 429",
+ "topic": "Rate limiting",
+ "handle": "@yourhandle",
+ "coverNote": "Asked in every backend interview",
+ "fps": 30,
+ "lead": 4,
+ "transition": 12,
+ "totalFrames": 3025,
+ "music": null,
+ "musicVolume": 0.08,
+ "scenes": [
+  {
+   "type": "hook",
+   "title": "Why did the sale say 429?",
+   "big": "429",
+   "annotation": "too many requests",
+   "note": "Not a bug. It saved the site.",
+   "cues": {
+    "big": "429",
+    "annotation": "too",
+    "note": "bug",
+    "icon": "tap"
+   },
+   "icon": "phone",
+   "id": "s01",
+   "narration": "You tap Buy Now in a sale and get 429, too many requests. That's not a bug. It saved the site.",
+   "audio": "videos/sample/audio/s01.mp3",
+   "audioFrames": 171,
+   "durationInFrames": 189,
+   "words": [
+    {
+     "t": "You",
+     "s": 0.04,
+     "e": 0.152
+    },
+    {
+     "t": "tap",
+     "s": 0.152,
+     "e": 0.386
+    },
+    {
+     "t": "Buy",
+     "s": 0.386,
+     "e": 0.486
+    },
+    {
+     "t": "Now",
+     "s": 0.486,
+     "e": 0.777
+    },
+    {
+     "t": "in",
+     "s": 0.777,
+     "e": 0.832
+    },
+    {
+     "t": "a",
+     "s": 0.832,
+     "e": 0.866
+    },
+    {
+     "t": "sale",
+     "s": 0.877,
+     "e": 1.279
+    },
+    {
+     "t": "and",
+     "s": 1.491,
+     "e": 1.558
+    },
+    {
+     "t": "get",
+     "s": 1.569,
+     "e": 1.714
+    },
+    {
+     "t": "429,",
+     "s": 1.725,
+     "e": 2.585
+    },
+    {
+     "t": "too",
+     "s": 2.825,
+     "e": 2.959
+    },
+    {
+     "t": "many",
+     "s": 2.959,
+     "e": 3.159
+    },
+    {
+     "t": "requests.",
+     "s": 3.159,
+     "e": 3.807
+    },
+    {
+     "t": "That's",
+     "s": 4.047,
+     "e": 4.158
+    },
+    {
+     "t": "not",
+     "s": 4.158,
+     "e": 4.292
+    },
+    {
+     "t": "a",
+     "s": 4.292,
+     "e": 4.326
+    },
+    {
+     "t": "bug.",
+     "s": 4.326,
+     "e": 4.605
+    },
+    {
+     "t": "It",
+     "s": 4.845,
+     "e": 4.901
+    },
+    {
+     "t": "saved",
+     "s": 4.912,
+     "e": 5.191
+    },
+    {
+     "t": "the",
+     "s": 5.191,
+     "e": 5.235
+    },
+    {
+     "t": "site.",
+     "s": 5.247,
+     "e": 5.604
+    }
+   ]
+  },
+  {
+   "type": "screen",
+   "title": "Noon, Diwali sale",
+   "device": "phone",
+   "app": "ShopKart",
+   "rows": [
+    {
+     "text": "Diwali sale is live",
+     "cue": "diwali",
+     "icon": "store"
+    },
+    {
+     "text": "iPhone at 40% off",
+     "tone": "accent",
+     "cue": "noon",
+     "icon": "phone"
+    },
+    {
+     "text": "Bot: 500 taps/sec",
+     "tone": "bad",
+     "cue": "bot",
+     "icon": "robot"
+    }
+   ],
+   "note": "one person, 500 taps a second",
+   "cues": {
+    "card": "say",
+    "note": "five"
+   },
+   "id": "s02",
+   "narration": "Say it's a Diwali sale on a shopping app. At noon, one person runs a bot, a small program that taps Buy Now five hundred times a second.",
+   "audio": "videos/sample/audio/s02.mp3",
+   "audioFrames": 224,
+   "durationInFrames": 242,
+   "words": [
+    {
+     "t": "Say",
+     "s": 0.04,
+     "e": 0.185
+    },
+    {
+     "t": "it's",
+     "s": 0.185,
+     "e": 0.263
+    },
+    {
+     "t": "a",
+     "s": 0.263,
+     "e": 0.308
+    },
+    {
+     "t": "Diwali",
+     "s": 0.308,
+     "e": 0.676
+    },
+    {
+     "t": "sale",
+     "s": 0.676,
+     "e": 1.056
+    },
+    {
+     "t": "on",
+     "s": 1.167,
+     "e": 1.256
+    },
+    {
+     "t": "a",
+     "s": 1.256,
+     "e": 1.279
+    },
+    {
+     "t": "shopping",
+     "s": 1.279,
+     "e": 1.703
+    },
+    {
+     "t": "app.",
+     "s": 1.703,
+     "e": 1.96
+    },
+    {
+     "t": "At",
+     "s": 2.2,
+     "e": 2.3
+    },
+    {
+     "t": "noon,",
+     "s": 2.311,
+     "e": 2.691
+    },
+    {
+     "t": "one",
+     "s": 2.931,
+     "e": 3.098
+    },
+    {
+     "t": "person",
+     "s": 3.098,
+     "e": 3.411
+    },
+    {
+     "t": "runs",
+     "s": 3.411,
+     "e": 3.567
+    },
+    {
+     "t": "a",
+     "s": 3.567,
+     "e": 3.6
+    },
+    {
+     "t": "bot,",
+     "s": 3.6,
+     "e": 3.935
+    },
+    {
+     "t": "a",
+     "s": 4.175,
+     "e": 4.22
+    },
+    {
+     "t": "small",
+     "s": 4.231,
+     "e": 4.521
+    },
+    {
+     "t": "program",
+     "s": 4.532,
+     "e": 4.923
+    },
+    {
+     "t": "that",
+     "s": 4.934,
+     "e": 5.057
+    },
+    {
+     "t": "taps",
+     "s": 5.057,
+     "e": 5.425
+    },
+    {
+     "t": "Buy",
+     "s": 5.436,
+     "e": 5.548
+    },
+    {
+     "t": "Now",
+     "s": 5.559,
+     "e": 5.939
+    },
+    {
+     "t": "five",
+     "s": 6.151,
+     "e": 6.441
+    },
+    {
+     "t": "hundred",
+     "s": 6.452,
+     "e": 6.664
+    },
+    {
+     "t": "times",
+     "s": 6.675,
+     "e": 6.932
+    },
+    {
+     "t": "a",
+     "s": 6.932,
+     "e": 6.965
+    },
+    {
+     "t": "second.",
+     "s": 6.977,
+     "e": 7.367
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "title": "First, what's an API?",
+   "nodes": [
+    {
+     "label": "Your app",
+     "cue": "app",
+     "icon": "phone"
+    },
+    {
+     "label": "API",
+     "sub": "the server's front door",
+     "accent": true,
+     "cue": "API",
+     "icon": "door"
+    },
+    {
+     "label": "Server",
+     "sub": "does the work",
+     "cue": "knock",
+     "icon": "server"
+    }
+   ],
+   "links": [
+    "request",
+    ""
+   ],
+   "id": "s03",
+   "narration": "First, the basics. Your app talks to the server through an API, its front door. Each knock on that door is called a request.",
+   "audio": "videos/sample/audio/s03.mp3",
+   "audioFrames": 201,
+   "durationInFrames": 219,
+   "words": [
+    {
+     "t": "First,",
+     "s": 0.04,
+     "e": 0.375
+    },
+    {
+     "t": "the",
+     "s": 0.386,
+     "e": 0.509
+    },
+    {
+     "t": "basics.",
+     "s": 0.52,
+     "e": 1.201
+    },
+    {
+     "t": "Your",
+     "s": 1.441,
+     "e": 1.608
+    },
+    {
+     "t": "app",
+     "s": 1.608,
+     "e": 1.764
+    },
+    {
+     "t": "talks",
+     "s": 1.776,
+     "e": 2.032
+    },
+    {
+     "t": "to",
+     "s": 2.032,
+     "e": 2.099
+    },
+    {
+     "t": "the",
+     "s": 2.099,
+     "e": 2.166
+    },
+    {
+     "t": "server",
+     "s": 2.166,
+     "e": 2.59
+    },
+    {
+     "t": "through",
+     "s": 2.601,
+     "e": 2.758
+    },
+    {
+     "t": "an",
+     "s": 2.758,
+     "e": 2.858
+    },
+    {
+     "t": "API,",
+     "s": 2.869,
+     "e": 3.427
+    },
+    {
+     "t": "its",
+     "s": 3.667,
+     "e": 3.779
+    },
+    {
+     "t": "front",
+     "s": 3.779,
+     "e": 4.013
+    },
+    {
+     "t": "door.",
+     "s": 4.024,
+     "e": 4.326
+    },
+    {
+     "t": "Each",
+     "s": 4.566,
+     "e": 4.7
+    },
+    {
+     "t": "knock",
+     "s": 4.7,
+     "e": 4.912
+    },
+    {
+     "t": "on",
+     "s": 4.912,
+     "e": 4.99
+    },
+    {
+     "t": "that",
+     "s": 5.001,
+     "e": 5.18
+    },
+    {
+     "t": "door",
+     "s": 5.18,
+     "e": 5.526
+    },
+    {
+     "t": "is",
+     "s": 5.671,
+     "e": 5.76
+    },
+    {
+     "t": "called",
+     "s": 5.76,
+     "e": 5.916
+    },
+    {
+     "t": "a",
+     "s": 5.916,
+     "e": 5.939
+    },
+    {
+     "t": "request.",
+     "s": 5.939,
+     "e": 6.564
+    }
+   ]
+  },
+  {
+   "type": "meter",
+   "title": "Too many knocks",
+   "label": "requests per second",
+   "to": 25,
+   "unit": "k",
+   "limit": 10,
+   "limitLabel": "servers handle 10k",
+   "note": "Past the line, the site crashes for everyone.",
+   "cues": {
+    "start": "traffic",
+    "limit": "handle",
+    "note": "past"
+   },
+   "icon": "server",
+   "id": "s04",
+   "narration": "Bots like that push traffic to twenty five thousand requests a second. The servers handle ten thousand. Past that line, the site crashes for everyone.",
+   "audio": "videos/sample/audio/s04.mp3",
+   "audioFrames": 243,
+   "durationInFrames": 261,
+   "words": [
+    {
+     "t": "Bots",
+     "s": 0.04,
+     "e": 0.274
+    },
+    {
+     "t": "like",
+     "s": 0.274,
+     "e": 0.397
+    },
+    {
+     "t": "that",
+     "s": 0.408,
+     "e": 0.587
+    },
+    {
+     "t": "push",
+     "s": 0.598,
+     "e": 0.866
+    },
+    {
+     "t": "traffic",
+     "s": 0.866,
+     "e": 1.379
+    },
+    {
+     "t": "to",
+     "s": 1.603,
+     "e": 1.681
+    },
+    {
+     "t": "twenty",
+     "s": 1.681,
+     "e": 1.971
+    },
+    {
+     "t": "five",
+     "s": 1.971,
+     "e": 2.239
+    },
+    {
+     "t": "thousand",
+     "s": 2.25,
+     "e": 2.629
+    },
+    {
+     "t": "requests",
+     "s": 2.629,
+     "e": 2.986
+    },
+    {
+     "t": "a",
+     "s": 2.986,
+     "e": 3.02
+    },
+    {
+     "t": "second.",
+     "s": 3.031,
+     "e": 3.433
+    },
+    {
+     "t": "The",
+     "s": 3.673,
+     "e": 3.74
+    },
+    {
+     "t": "servers",
+     "s": 3.74,
+     "e": 4.108
+    },
+    {
+     "t": "handle",
+     "s": 4.119,
+     "e": 4.476
+    },
+    {
+     "t": "ten",
+     "s": 4.476,
+     "e": 4.755
+    },
+    {
+     "t": "thousand.",
+     "s": 4.767,
+     "e": 5.258
+    },
+    {
+     "t": "Past",
+     "s": 5.498,
+     "e": 5.71
+    },
+    {
+     "t": "that",
+     "s": 5.71,
+     "e": 5.855
+    },
+    {
+     "t": "line,",
+     "s": 5.855,
+     "e": 6.167
+    },
+    {
+     "t": "the",
+     "s": 6.407,
+     "e": 6.485
+    },
+    {
+     "t": "site",
+     "s": 6.485,
+     "e": 6.776
+    },
+    {
+     "t": "crashes",
+     "s": 6.787,
+     "e": 7.289
+    },
+    {
+     "t": "for",
+     "s": 7.3,
+     "e": 7.445
+    },
+    {
+     "t": "everyone.",
+     "s": 7.512,
+     "e": 7.936
+    }
+   ]
+  },
+  {
+   "type": "define",
+   "title": "The fix: a rate limit",
+   "term": "Rate limit",
+   "definition": "A cap on how many requests one user can send in a window of time.",
+   "cues": {
+    "term": "rate",
+    "definition": "cap"
+   },
+   "icon": "shield",
+   "id": "s05",
+   "narration": "The fix is a rate limit, a cap on how many requests one user can send in a window of time.",
+   "audio": "videos/sample/audio/s05.mp3",
+   "audioFrames": 140,
+   "durationInFrames": 158,
+   "words": [
+    {
+     "t": "The",
+     "s": 0.04,
+     "e": 0.096
+    },
+    {
+     "t": "fix",
+     "s": 0.096,
+     "e": 0.408
+    },
+    {
+     "t": "is",
+     "s": 0.52,
+     "e": 0.62
+    },
+    {
+     "t": "a",
+     "s": 0.62,
+     "e": 0.665
+    },
+    {
+     "t": "rate",
+     "s": 0.665,
+     "e": 0.978
+    },
+    {
+     "t": "limit,",
+     "s": 0.978,
+     "e": 1.245
+    },
+    {
+     "t": "a",
+     "s": 1.485,
+     "e": 1.519
+    },
+    {
+     "t": "cap",
+     "s": 1.53,
+     "e": 1.753
+    },
+    {
+     "t": "on",
+     "s": 1.753,
+     "e": 1.843
+    },
+    {
+     "t": "how",
+     "s": 1.854,
+     "e": 2.032
+    },
+    {
+     "t": "many",
+     "s": 2.032,
+     "e": 2.311
+    },
+    {
+     "t": "requests",
+     "s": 2.322,
+     "e": 2.758
+    },
+    {
+     "t": "one",
+     "s": 2.758,
+     "e": 3.037
+    },
+    {
+     "t": "user",
+     "s": 3.048,
+     "e": 3.338
+    },
+    {
+     "t": "can",
+     "s": 3.349,
+     "e": 3.439
+    },
+    {
+     "t": "send",
+     "s": 3.439,
+     "e": 3.785
+    },
+    {
+     "t": "in",
+     "s": 3.785,
+     "e": 3.829
+    },
+    {
+     "t": "a",
+     "s": 3.829,
+     "e": 3.863
+    },
+    {
+     "t": "window",
+     "s": 3.874,
+     "e": 4.164
+    },
+    {
+     "t": "of",
+     "s": 4.164,
+     "e": 4.242
+    },
+    {
+     "t": "time.",
+     "s": 4.242,
+     "e": 4.566
+    }
+   ]
+  },
+  {
+   "type": "analogy",
+   "title": "Like a bouncer",
+   "left": "At a club",
+   "right": "On ShopKart",
+   "pairs": [
+    {
+     "from": {
+      "icon": "guard",
+      "label": "Bouncer",
+      "cue": "bouncer"
+     },
+     "to": {
+      "icon": "funnel",
+      "label": "Rate limiter",
+      "cue": "limiter"
+     }
+    },
+    {
+     "from": {
+      "icon": "users",
+      "label": "Guests",
+      "cue": "guests"
+     },
+     "to": {
+      "icon": "phone",
+      "label": "Requests",
+      "cue": "requests"
+     }
+    },
+    {
+     "from": {
+      "icon": "house",
+      "label": "The club",
+      "cue": "club"
+     },
+     "to": {
+      "icon": "server",
+      "label": "Your server",
+      "cue": "server"
+     }
+    }
+   ],
+   "id": "s06",
+   "narration": "Think of a bouncer at a club door. He's your rate limiter. Guests are your requests. The club is your server, and it never gets too packed.",
+   "audio": "videos/sample/audio/s06.mp3",
+   "audioFrames": 201,
+   "durationInFrames": 219,
+   "words": [
+    {
+     "t": "Think",
+     "s": 0.04,
+     "e": 0.152
+    },
+    {
+     "t": "of",
+     "s": 0.152,
+     "e": 0.207
+    },
+    {
+     "t": "a",
+     "s": 0.207,
+     "e": 0.286
+    },
+    {
+     "t": "bouncer",
+     "s": 0.286,
+     "e": 0.844
+    },
+    {
+     "t": "at",
+     "s": 0.844,
+     "e": 0.933
+    },
+    {
+     "t": "a",
+     "s": 0.944,
+     "e": 0.978
+    },
+    {
+     "t": "club",
+     "s": 0.989,
+     "e": 1.245
+    },
+    {
+     "t": "door.",
+     "s": 1.245,
+     "e": 1.569
+    },
+    {
+     "t": "He's",
+     "s": 1.809,
+     "e": 1.943
+    },
+    {
+     "t": "your",
+     "s": 1.943,
+     "e": 2.077
+    },
+    {
+     "t": "rate",
+     "s": 2.077,
+     "e": 2.311
+    },
+    {
+     "t": "limiter.",
+     "s": 2.311,
+     "e": 2.735
+    },
+    {
+     "t": "Guests",
+     "s": 2.975,
+     "e": 3.254
+    },
+    {
+     "t": "are",
+     "s": 3.254,
+     "e": 3.31
+    },
+    {
+     "t": "your",
+     "s": 3.31,
+     "e": 3.388
+    },
+    {
+     "t": "requests.",
+     "s": 3.4,
+     "e": 4.036
+    },
+    {
+     "t": "The",
+     "s": 4.276,
+     "e": 4.32
+    },
+    {
+     "t": "club",
+     "s": 4.32,
+     "e": 4.566
+    },
+    {
+     "t": "is",
+     "s": 4.633,
+     "e": 4.733
+    },
+    {
+     "t": "your",
+     "s": 4.733,
+     "e": 4.834
+    },
+    {
+     "t": "server,",
+     "s": 4.845,
+     "e": 5.314
+    },
+    {
+     "t": "and",
+     "s": 5.554,
+     "e": 5.587
+    },
+    {
+     "t": "it",
+     "s": 5.587,
+     "e": 5.654
+    },
+    {
+     "t": "never",
+     "s": 5.654,
+     "e": 5.844
+    },
+    {
+     "t": "gets",
+     "s": 5.844,
+     "e": 6.0
+    },
+    {
+     "t": "too",
+     "s": 6.0,
+     "e": 6.212
+    },
+    {
+     "t": "packed.",
+     "s": 6.223,
+     "e": 6.614
+    }
+   ]
+  },
+  {
+   "type": "traffic",
+   "title": "Where it sits",
+   "mode": "filter",
+   "source": {
+    "label": "Shoppers",
+    "cue": "shopper",
+    "icon": "users"
+   },
+   "middle": {
+    "label": "Rate limiter",
+    "cue": "limiter",
+    "icon": "funnel"
+   },
+   "targets": [
+    {
+     "label": "API",
+     "cue": "API",
+     "icon": "server"
+    }
+   ],
+   "reject": "429 Too Many",
+   "cues": {
+    "burst": "floods"
+   },
+   "id": "s07",
+   "narration": "Each shopper's request now passes a limiter before the API. When the bot floods it, extras bounce back with a 429. Normal taps still go through.",
+   "audio": "videos/sample/audio/s07.mp3",
+   "audioFrames": 270,
+   "durationInFrames": 288,
+   "words": [
+    {
+     "t": "Each",
+     "s": 0.04,
+     "e": 0.152
+    },
+    {
+     "t": "shopper's",
+     "s": 0.152,
+     "e": 0.509
+    },
+    {
+     "t": "request",
+     "s": 0.509,
+     "e": 1.011
+    },
+    {
+     "t": "now",
+     "s": 1.251,
+     "e": 1.474
+    },
+    {
+     "t": "passes",
+     "s": 1.474,
+     "e": 1.965
+    },
+    {
+     "t": "a",
+     "s": 1.976,
+     "e": 2.032
+    },
+    {
+     "t": "limiter",
+     "s": 2.032,
+     "e": 2.49
+    },
+    {
+     "t": "before",
+     "s": 2.546,
+     "e": 2.791
+    },
+    {
+     "t": "the",
+     "s": 2.791,
+     "e": 2.858
+    },
+    {
+     "t": "API.",
+     "s": 2.858,
+     "e": 3.45
+    },
+    {
+     "t": "When",
+     "s": 3.69,
+     "e": 3.745
+    },
+    {
+     "t": "the",
+     "s": 3.745,
+     "e": 3.812
+    },
+    {
+     "t": "bot",
+     "s": 3.812,
+     "e": 4.069
+    },
+    {
+     "t": "floods",
+     "s": 4.08,
+     "e": 4.46
+    },
+    {
+     "t": "it,",
+     "s": 4.46,
+     "e": 4.627
+    },
+    {
+     "t": "extras",
+     "s": 4.867,
+     "e": 5.213
+    },
+    {
+     "t": "bounce",
+     "s": 5.224,
+     "e": 5.537
+    },
+    {
+     "t": "back",
+     "s": 5.537,
+     "e": 5.872
+    },
+    {
+     "t": "with",
+     "s": 5.883,
+     "e": 6.006
+    },
+    {
+     "t": "a",
+     "s": 6.017,
+     "e": 6.061
+    },
+    {
+     "t": "429.",
+     "s": 6.061,
+     "e": 6.999
+    },
+    {
+     "t": "Normal",
+     "s": 7.239,
+     "e": 7.551
+    },
+    {
+     "t": "taps",
+     "s": 7.551,
+     "e": 7.942
+    },
+    {
+     "t": "still",
+     "s": 8.087,
+     "e": 8.321
+    },
+    {
+     "t": "go",
+     "s": 8.321,
+     "e": 8.489
+    },
+    {
+     "t": "through.",
+     "s": 8.489,
+     "e": 8.879
+    }
+   ]
+  },
+  {
+   "type": "bucket",
+   "title": "A bucket of tokens",
+   "mode": "spend",
+   "label": "Token bucket",
+   "capacity": 8,
+   "unit": "tokens left",
+   "in": "requests",
+   "out": "API",
+   "reject": "429 Too Many",
+   "refill": "+1 token every second",
+   "cues": {
+    "bucket": "bucket",
+    "start": "each",
+    "burst": "flood"
+   },
+   "id": "s08",
+   "narration": "It counts with a token bucket, one per user. Each request spends a token. A flood empties it, and a tap slowly drips new ones back in.",
+   "audio": "videos/sample/audio/s08.mp3",
+   "audioFrames": 230,
+   "durationInFrames": 248,
+   "words": [
+    {
+     "t": "It",
+     "s": 0.04,
+     "e": 0.107
+    },
+    {
+     "t": "counts",
+     "s": 0.107,
+     "e": 0.375
+    },
+    {
+     "t": "with",
+     "s": 0.386,
+     "e": 0.475
+    },
+    {
+     "t": "a",
+     "s": 0.475,
+     "e": 0.509
+    },
+    {
+     "t": "token",
+     "s": 0.52,
+     "e": 0.821
+    },
+    {
+     "t": "bucket,",
+     "s": 0.832,
+     "e": 1.167
+    },
+    {
+     "t": "one",
+     "s": 1.407,
+     "e": 1.653
+    },
+    {
+     "t": "per",
+     "s": 1.664,
+     "e": 1.854
+    },
+    {
+     "t": "user.",
+     "s": 1.854,
+     "e": 2.289
+    },
+    {
+     "t": "Each",
+     "s": 2.529,
+     "e": 2.696
+    },
+    {
+     "t": "request",
+     "s": 2.696,
+     "e": 3.266
+    },
+    {
+     "t": "spends",
+     "s": 3.277,
+     "e": 3.533
+    },
+    {
+     "t": "a",
+     "s": 3.533,
+     "e": 3.567
+    },
+    {
+     "t": "token.",
+     "s": 3.567,
+     "e": 3.946
+    },
+    {
+     "t": "A",
+     "s": 4.186,
+     "e": 4.242
+    },
+    {
+     "t": "flood",
+     "s": 4.242,
+     "e": 4.577
+    },
+    {
+     "t": "empties",
+     "s": 4.7,
+     "e": 5.046
+    },
+    {
+     "t": "it,",
+     "s": 5.057,
+     "e": 5.191
+    },
+    {
+     "t": "and",
+     "s": 5.431,
+     "e": 5.487
+    },
+    {
+     "t": "a",
+     "s": 5.487,
+     "e": 5.542
+    },
+    {
+     "t": "tap",
+     "s": 5.542,
+     "e": 5.81
+    },
+    {
+     "t": "slowly",
+     "s": 5.821,
+     "e": 6.268
+    },
+    {
+     "t": "drips",
+     "s": 6.279,
+     "e": 6.658
+    },
+    {
+     "t": "new",
+     "s": 6.67,
+     "e": 6.893
+    },
+    {
+     "t": "ones",
+     "s": 6.904,
+     "e": 7.105
+    },
+    {
+     "t": "back",
+     "s": 7.105,
+     "e": 7.362
+    },
+    {
+     "t": "in.",
+     "s": 7.362,
+     "e": 7.562
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "title": "Humans never notice",
+   "value": "10",
+   "label": "tokens, refilling 1 per second",
+   "note": "Humans never notice. Bots hit the wall.",
+   "cues": {
+    "value": "ten",
+    "label": "refills",
+    "note": "bot"
+   },
+   "icon": "robot",
+   "id": "s09",
+   "narration": "A typical bucket holds ten tokens and refills one a second. Shoppers never notice. The bot hits the wall.",
+   "audio": "videos/sample/audio/s09.mp3",
+   "audioFrames": 198,
+   "durationInFrames": 216,
+   "words": [
+    {
+     "t": "A",
+     "s": 0.04,
+     "e": 0.085
+    },
+    {
+     "t": "typical",
+     "s": 0.085,
+     "e": 0.442
+    },
+    {
+     "t": "bucket",
+     "s": 0.442,
+     "e": 0.799
+    },
+    {
+     "t": "holds",
+     "s": 0.799,
+     "e": 1.111
+    },
+    {
+     "t": "ten",
+     "s": 1.156,
+     "e": 1.58
+    },
+    {
+     "t": "tokens",
+     "s": 1.591,
+     "e": 2.216
+    },
+    {
+     "t": "and",
+     "s": 2.44,
+     "e": 2.629
+    },
+    {
+     "t": "refills",
+     "s": 2.629,
+     "e": 3.254
+    },
+    {
+     "t": "one",
+     "s": 3.265,
+     "e": 3.422
+    },
+    {
+     "t": "a",
+     "s": 3.422,
+     "e": 3.455
+    },
+    {
+     "t": "second.",
+     "s": 3.455,
+     "e": 3.879
+    },
+    {
+     "t": "Shoppers",
+     "s": 4.119,
+     "e": 4.577
+    },
+    {
+     "t": "never",
+     "s": 4.588,
+     "e": 4.889
+    },
+    {
+     "t": "notice.",
+     "s": 4.901,
+     "e": 5.403
+    },
+    {
+     "t": "The",
+     "s": 5.643,
+     "e": 5.687
+    },
+    {
+     "t": "bot",
+     "s": 5.699,
+     "e": 5.888
+    },
+    {
+     "t": "hits",
+     "s": 5.888,
+     "e": 6.078
+    },
+    {
+     "t": "the",
+     "s": 6.078,
+     "e": 6.145
+    },
+    {
+     "t": "wall.",
+     "s": 6.156,
+     "e": 6.469
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "title": "Why not just count?",
+   "left": {
+    "title": "Minute counter",
+    "points": [
+     "resets every minute",
+     "2x burst at the reset"
+    ],
+    "tone": "bad",
+    "icon": "clock"
+   },
+   "right": {
+    "title": "Token bucket",
+    "points": [
+     "refills bit by bit",
+     "no reset to game"
+    ],
+    "tone": "good",
+    "icon": "bucket"
+   },
+   "verdict": "A bucket can't be gamed at the reset",
+   "cues": {
+    "left": "counter",
+    "right": "bucket",
+    "verdict": "reset."
+   },
+   "id": "s10",
+   "narration": "The obvious fix is a counter that resets each minute. But a bot can send a hundred at 11:59 and a hundred at 12:00. A bucket has no reset.",
+   "audio": "videos/sample/audio/s10.mp3",
+   "audioFrames": 263,
+   "durationInFrames": 281,
+   "words": [
+    {
+     "t": "The",
+     "s": 0.04,
+     "e": 0.129
+    },
+    {
+     "t": "obvious",
+     "s": 0.14,
+     "e": 0.542
+    },
+    {
+     "t": "fix",
+     "s": 0.542,
+     "e": 0.955
+    },
+    {
+     "t": "is",
+     "s": 1.145,
+     "e": 1.223
+    },
+    {
+     "t": "a",
+     "s": 1.223,
+     "e": 1.279
+    },
+    {
+     "t": "counter",
+     "s": 1.29,
+     "e": 1.669
+    },
+    {
+     "t": "that",
+     "s": 1.681,
+     "e": 1.893
+    },
+    {
+     "t": "resets",
+     "s": 1.904,
+     "e": 2.54
+    },
+    {
+     "t": "each",
+     "s": 2.707,
+     "e": 2.897
+    },
+    {
+     "t": "minute.",
+     "s": 2.897,
+     "e": 3.232
+    },
+    {
+     "t": "But",
+     "s": 3.472,
+     "e": 3.528
+    },
+    {
+     "t": "a",
+     "s": 3.528,
+     "e": 3.572
+    },
+    {
+     "t": "bot",
+     "s": 3.572,
+     "e": 3.829
+    },
+    {
+     "t": "can",
+     "s": 3.84,
+     "e": 3.952
+    },
+    {
+     "t": "send",
+     "s": 3.952,
+     "e": 4.164
+    },
+    {
+     "t": "a",
+     "s": 4.164,
+     "e": 4.197
+    },
+    {
+     "t": "hundred",
+     "s": 4.209,
+     "e": 4.711
+    },
+    {
+     "t": "at",
+     "s": 4.711,
+     "e": 4.789
+    },
+    {
+     "t": "11:59",
+     "s": 4.789,
+     "e": 5.793
+    },
+    {
+     "t": "and",
+     "s": 5.927,
+     "e": 6.005
+    },
+    {
+     "t": "a",
+     "s": 6.005,
+     "e": 6.028
+    },
+    {
+     "t": "hundred",
+     "s": 6.039,
+     "e": 6.374
+    },
+    {
+     "t": "at",
+     "s": 6.374,
+     "e": 6.43
+    },
+    {
+     "t": "12:00.",
+     "s": 6.441,
+     "e": 7.122
+    },
+    {
+     "t": "A",
+     "s": 7.362,
+     "e": 7.406
+    },
+    {
+     "t": "bucket",
+     "s": 7.406,
+     "e": 7.707
+    },
+    {
+     "t": "has",
+     "s": 7.719,
+     "e": 7.886
+    },
+    {
+     "t": "no",
+     "s": 7.886,
+     "e": 8.109
+    },
+    {
+     "t": "reset.",
+     "s": 8.109,
+     "e": 8.645
+    }
+   ]
+  },
+  {
+   "type": "screen",
+   "title": "Back to the sale",
+   "device": "phone",
+   "app": "ShopKart",
+   "rows": [
+    {
+     "text": "Bot: blocked",
+     "tone": "bad",
+     "cue": "bot",
+     "icon": "robot"
+    },
+    {
+     "text": "Priya: order placed",
+     "tone": "good",
+     "cue": "priya",
+     "icon": "user"
+    },
+    {
+     "text": "Sale still live",
+     "tone": "accent",
+     "cue": "site",
+     "icon": "store"
+    }
+   ],
+   "status": "Site up, 0 crashes",
+   "statusTone": "good",
+   "cues": {
+    "card": "back",
+    "status": "stays"
+   },
+   "id": "s11",
+   "narration": "Back to the sale. The bot gets ten taps, then a 429. Real shoppers like Priya get their orders, and the site stays up.",
+   "audio": "videos/sample/audio/s11.mp3",
+   "audioFrames": 215,
+   "durationInFrames": 233,
+   "words": [
+    {
+     "t": "Back",
+     "s": 0.04,
+     "e": 0.174
+    },
+    {
+     "t": "to",
+     "s": 0.185,
+     "e": 0.252
+    },
+    {
+     "t": "the",
+     "s": 0.252,
+     "e": 0.319
+    },
+    {
+     "t": "sale.",
+     "s": 0.319,
+     "e": 0.698
+    },
+    {
+     "t": "The",
+     "s": 0.938,
+     "e": 1.005
+    },
+    {
+     "t": "bot",
+     "s": 1.017,
+     "e": 1.296
+    },
+    {
+     "t": "gets",
+     "s": 1.296,
+     "e": 1.485
+    },
+    {
+     "t": "ten",
+     "s": 1.485,
+     "e": 1.764
+    },
+    {
+     "t": "taps,",
+     "s": 1.764,
+     "e": 2.289
+    },
+    {
+     "t": "then",
+     "s": 2.501,
+     "e": 2.646
+    },
+    {
+     "t": "a",
+     "s": 2.78,
+     "e": 2.813
+    },
+    {
+     "t": "429.",
+     "s": 2.825,
+     "e": 3.74
+    },
+    {
+     "t": "Real",
+     "s": 3.98,
+     "e": 4.136
+    },
+    {
+     "t": "shoppers",
+     "s": 4.136,
+     "e": 4.527
+    },
+    {
+     "t": "like",
+     "s": 4.527,
+     "e": 4.661
+    },
+    {
+     "t": "Priya",
+     "s": 4.661,
+     "e": 4.973
+    },
+    {
+     "t": "get",
+     "s": 4.984,
+     "e": 5.14
+    },
+    {
+     "t": "their",
+     "s": 5.14,
+     "e": 5.286
+    },
+    {
+     "t": "orders,",
+     "s": 5.286,
+     "e": 5.81
+    },
+    {
+     "t": "and",
+     "s": 6.05,
+     "e": 6.117
+    },
+    {
+     "t": "the",
+     "s": 6.117,
+     "e": 6.184
+    },
+    {
+     "t": "site",
+     "s": 6.184,
+     "e": 6.474
+    },
+    {
+     "t": "stays",
+     "s": 6.474,
+     "e": 6.798
+    },
+    {
+     "t": "up.",
+     "s": 6.809,
+     "e": 7.021
+    }
+   ]
+  },
+  {
+   "type": "uses",
+   "title": "Where you've met it",
+   "items": [
+    {
+     "name": "GitHub",
+     "use": "5,000 API requests an hour",
+     "cue": "github",
+     "icon": "code"
+    },
+    {
+     "name": "Stripe",
+     "use": "token buckets guard payments",
+     "cue": "stripe",
+     "icon": "card"
+    },
+    {
+     "name": "Bank OTP",
+     "use": "locks after a few wrong tries",
+     "cue": "bank",
+     "icon": "bank"
+    }
+   ],
+   "id": "s12",
+   "narration": "GitHub allows five thousand API requests an hour. Stripe guards payments with token buckets. Your bank's OTP page locks after a few wrong tries.",
+   "audio": "videos/sample/audio/s12.mp3",
+   "audioFrames": 261,
+   "durationInFrames": 279,
+   "words": [
+    {
+     "t": "GitHub",
+     "s": 0.04,
+     "e": 0.341
+    },
+    {
+     "t": "allows",
+     "s": 0.397,
+     "e": 0.687
+    },
+    {
+     "t": "five",
+     "s": 0.698,
+     "e": 1.056
+    },
+    {
+     "t": "thousand",
+     "s": 1.067,
+     "e": 1.491
+    },
+    {
+     "t": "API",
+     "s": 1.614,
+     "e": 2.105
+    },
+    {
+     "t": "requests",
+     "s": 2.105,
+     "e": 2.529
+    },
+    {
+     "t": "an",
+     "s": 2.529,
+     "e": 2.596
+    },
+    {
+     "t": "hour.",
+     "s": 2.596,
+     "e": 2.931
+    },
+    {
+     "t": "Stripe",
+     "s": 3.171,
+     "e": 3.472
+    },
+    {
+     "t": "guards",
+     "s": 3.472,
+     "e": 3.762
+    },
+    {
+     "t": "payments",
+     "s": 3.762,
+     "e": 4.186
+    },
+    {
+     "t": "with",
+     "s": 4.197,
+     "e": 4.32
+    },
+    {
+     "t": "token",
+     "s": 4.331,
+     "e": 4.621
+    },
+    {
+     "t": "buckets.",
+     "s": 4.622,
+     "e": 5.135
+    },
+    {
+     "t": "Your",
+     "s": 5.375,
+     "e": 5.475
+    },
+    {
+     "t": "bank's",
+     "s": 5.487,
+     "e": 5.81
+    },
+    {
+     "t": "OTP",
+     "s": 5.944,
+     "e": 6.413
+    },
+    {
+     "t": "page",
+     "s": 6.424,
+     "e": 6.737
+    },
+    {
+     "t": "locks",
+     "s": 6.748,
+     "e": 7.216
+    },
+    {
+     "t": "after",
+     "s": 7.328,
+     "e": 7.54
+    },
+    {
+     "t": "a",
+     "s": 7.54,
+     "e": 7.574
+    },
+    {
+     "t": "few",
+     "s": 7.574,
+     "e": 7.819
+    },
+    {
+     "t": "wrong",
+     "s": 7.819,
+     "e": 8.042
+    },
+    {
+     "t": "tries.",
+     "s": 8.042,
+     "e": 8.567
+    }
+   ]
+  },
+  {
+   "type": "takeaway",
+   "title": "Say this in the interview",
+   "line": "A rate limit caps requests per user, usually with a token bucket that refills steadily.",
+   "key": "Too strict blocks real users.",
+   "cta": "Your login limit? Comment",
+   "cues": {
+    "line": "rate",
+    "key": "strict",
+    "cta": "what"
+   },
+   "recap": [
+    {
+     "icon": "robot",
+     "label": "bot floods"
+    },
+    {
+     "icon": "bucket",
+     "label": "token bucket"
+    },
+    {
+     "icon": "store",
+     "label": "site stays up"
+    }
+   ],
+   "id": "s13",
+   "narration": "A rate limit caps requests per user, usually with a token bucket that refills steadily. Too strict, and real users get blocked. What limit would you set on a login page?",
+   "audio": "videos/sample/audio/s13.mp3",
+   "audioFrames": 288,
+   "durationInFrames": 336,
+   "words": [
+    {
+     "t": "A",
+     "s": 0.04,
+     "e": 0.085
+    },
+    {
+     "t": "rate",
+     "s": 0.085,
+     "e": 0.397
+    },
+    {
+     "t": "limit",
+     "s": 0.408,
+     "e": 0.721
+    },
+    {
+     "t": "caps",
+     "s": 0.721,
+     "e": 1.067
+    },
+    {
+     "t": "requests",
+     "s": 1.067,
+     "e": 1.558
+    },
+    {
+     "t": "per",
+     "s": 1.569,
+     "e": 1.748
+    },
+    {
+     "t": "user,",
+     "s": 1.759,
+     "e": 2.194
+    },
+    {
+     "t": "usually",
+     "s": 2.434,
+     "e": 2.702
+    },
+    {
+     "t": "with",
+     "s": 2.713,
+     "e": 2.825
+    },
+    {
+     "t": "a",
+     "s": 2.825,
+     "e": 2.858
+    },
+    {
+     "t": "token",
+     "s": 2.869,
+     "e": 3.182
+    },
+    {
+     "t": "bucket",
+     "s": 3.182,
+     "e": 3.461
+    },
+    {
+     "t": "that",
+     "s": 3.472,
+     "e": 3.684
+    },
+    {
+     "t": "refills",
+     "s": 3.684,
+     "e": 4.186
+    },
+    {
+     "t": "steadily.",
+     "s": 4.197,
+     "e": 4.711
+    },
+    {
+     "t": "Too",
+     "s": 4.951,
+     "e": 5.096
+    },
+    {
+     "t": "strict,",
+     "s": 5.096,
+     "e": 5.52
+    },
+    {
+     "t": "and",
+     "s": 5.76,
+     "e": 5.905
+    },
+    {
+     "t": "real",
+     "s": 5.916,
+     "e": 6.184
+    },
+    {
+     "t": "users",
+     "s": 6.184,
+     "e": 6.564
+    },
+    {
+     "t": "get",
+     "s": 6.564,
+     "e": 6.709
+    },
+    {
+     "t": "blocked.",
+     "s": 6.709,
+     "e": 7.144
+    },
+    {
+     "t": "What",
+     "s": 7.384,
+     "e": 7.507
+    },
+    {
+     "t": "limit",
+     "s": 7.507,
+     "e": 7.763
+    },
+    {
+     "t": "would",
+     "s": 7.775,
+     "e": 7.92
+    },
+    {
+     "t": "you",
+     "s": 7.92,
+     "e": 8.042
+    },
+    {
+     "t": "set",
+     "s": 8.042,
+     "e": 8.377
+    },
+    {
+     "t": "on",
+     "s": 8.388,
+     "e": 8.478
+    },
+    {
+     "t": "a",
+     "s": 8.478,
+     "e": 8.511
+    },
+    {
+     "t": "login",
+     "s": 8.522,
+     "e": 8.879
+    },
+    {
+     "t": "page?",
+     "s": 8.891,
+     "e": 9.415
+    }
+   ]
+  }
+ ],
+ "captions": [
+  {
+   "s": 5,
+   "e": 27,
+   "words": [
+    {
+     "t": "You",
+     "s": 5,
+     "e": 9
+    },
+    {
+     "t": "tap",
+     "s": 9,
+     "e": 16
+    },
+    {
+     "t": "Buy",
+     "s": 16,
+     "e": 19
+    },
+    {
+     "t": "Now",
+     "s": 19,
+     "e": 27
+    }
+   ]
+  },
+  {
+   "s": 27,
+   "e": 51,
+   "words": [
+    {
+     "t": "in",
+     "s": 27,
+     "e": 29
+    },
+    {
+     "t": "a",
+     "s": 29,
+     "e": 30
+    },
+    {
+     "t": "sale",
+     "s": 30,
+     "e": 42
+    },
+    {
+     "t": "and",
+     "s": 49,
+     "e": 51
+    }
+   ]
+  },
+  {
+   "s": 51,
+   "e": 89,
+   "words": [
+    {
+     "t": "get",
+     "s": 51,
+     "e": 55
+    },
+    {
+     "t": "429",
+     "s": 56,
+     "e": 82
+    }
+   ]
+  },
+  {
+   "s": 89,
+   "e": 125,
+   "words": [
+    {
+     "t": "too",
+     "s": 89,
+     "e": 93
+    },
+    {
+     "t": "many",
+     "s": 93,
+     "e": 99
+    },
+    {
+     "t": "requests",
+     "s": 99,
+     "e": 118
+    }
+   ]
+  },
+  {
+   "s": 125,
+   "e": 149,
+   "words": [
+    {
+     "t": "That's",
+     "s": 125,
+     "e": 129
+    },
+    {
+     "t": "not",
+     "s": 129,
+     "e": 133
+    },
+    {
+     "t": "a",
+     "s": 133,
+     "e": 134
+    },
+    {
+     "t": "bug",
+     "s": 134,
+     "e": 142
+    }
+   ]
+  },
+  {
+   "s": 149,
+   "e": 180,
+   "words": [
+    {
+     "t": "It",
+     "s": 149,
+     "e": 151
+    },
+    {
+     "t": "saved",
+     "s": 151,
+     "e": 160
+    },
+    {
+     "t": "the",
+     "s": 160,
+     "e": 161
+    },
+    {
+     "t": "site",
+     "s": 161,
+     "e": 172
+    }
+   ]
+  },
+  {
+   "s": 182,
+   "e": 201,
+   "words": [
+    {
+     "t": "Say",
+     "s": 182,
+     "e": 187
+    },
+    {
+     "t": "it's",
+     "s": 187,
+     "e": 189
+    },
+    {
+     "t": "a",
+     "s": 189,
+     "e": 190
+    },
+    {
+     "t": "Diwali",
+     "s": 190,
+     "e": 201
+    }
+   ]
+  },
+  {
+   "s": 201,
+   "e": 232,
+   "words": [
+    {
+     "t": "sale",
+     "s": 201,
+     "e": 213
+    },
+    {
+     "t": "on",
+     "s": 216,
+     "e": 219
+    },
+    {
+     "t": "a",
+     "s": 219,
+     "e": 219
+    },
+    {
+     "t": "shopping",
+     "s": 219,
+     "e": 232
+    }
+   ]
+  },
+  {
+   "s": 232,
+   "e": 247,
+   "words": [
+    {
+     "t": "app",
+     "s": 232,
+     "e": 240
+    }
+   ]
+  },
+  {
+   "s": 247,
+   "e": 269,
+   "words": [
+    {
+     "t": "At",
+     "s": 247,
+     "e": 250
+    },
+    {
+     "t": "noon",
+     "s": 250,
+     "e": 262
+    }
+   ]
+  },
+  {
+   "s": 269,
+   "e": 289,
+   "words": [
+    {
+     "t": "one",
+     "s": 269,
+     "e": 274
+    },
+    {
+     "t": "person",
+     "s": 274,
+     "e": 283
+    },
+    {
+     "t": "runs",
+     "s": 283,
+     "e": 288
+    },
+    {
+     "t": "a",
+     "s": 288,
+     "e": 289
+    }
+   ]
+  },
+  {
+   "s": 289,
+   "e": 306,
+   "words": [
+    {
+     "t": "bot",
+     "s": 289,
+     "e": 299
+    }
+   ]
+  },
+  {
+   "s": 306,
+   "e": 333,
+   "words": [
+    {
+     "t": "a",
+     "s": 306,
+     "e": 308
+    },
+    {
+     "t": "small",
+     "s": 308,
+     "e": 317
+    },
+    {
+     "t": "program",
+     "s": 317,
+     "e": 329
+    },
+    {
+     "t": "that",
+     "s": 329,
+     "e": 333
+    }
+   ]
+  },
+  {
+   "s": 333,
+   "e": 375,
+   "words": [
+    {
+     "t": "taps",
+     "s": 333,
+     "e": 344
+    },
+    {
+     "t": "Buy",
+     "s": 344,
+     "e": 347
+    },
+    {
+     "t": "Now",
+     "s": 348,
+     "e": 359
+    },
+    {
+     "t": "five",
+     "s": 366,
+     "e": 374
+    }
+   ]
+  },
+  {
+   "s": 375,
+   "e": 410,
+   "words": [
+    {
+     "t": "hundred",
+     "s": 375,
+     "e": 381
+    },
+    {
+     "t": "times",
+     "s": 381,
+     "e": 389
+    },
+    {
+     "t": "a",
+     "s": 389,
+     "e": 390
+    },
+    {
+     "t": "second",
+     "s": 390,
+     "e": 402
+    }
+   ]
+  },
+  {
+   "s": 412,
+   "e": 423,
+   "words": [
+    {
+     "t": "First",
+     "s": 412,
+     "e": 422
+    }
+   ]
+  },
+  {
+   "s": 423,
+   "e": 454,
+   "words": [
+    {
+     "t": "the",
+     "s": 423,
+     "e": 426
+    },
+    {
+     "t": "basics",
+     "s": 427,
+     "e": 447
+    }
+   ]
+  },
+  {
+   "s": 454,
+   "e": 474,
+   "words": [
+    {
+     "t": "Your",
+     "s": 454,
+     "e": 459
+    },
+    {
+     "t": "app",
+     "s": 459,
+     "e": 464
+    },
+    {
+     "t": "talks",
+     "s": 464,
+     "e": 472
+    },
+    {
+     "t": "to",
+     "s": 472,
+     "e": 474
+    }
+   ]
+  },
+  {
+   "s": 474,
+   "e": 497,
+   "words": [
+    {
+     "t": "the",
+     "s": 474,
+     "e": 476
+    },
+    {
+     "t": "server",
+     "s": 476,
+     "e": 489
+    },
+    {
+     "t": "through",
+     "s": 489,
+     "e": 494
+    },
+    {
+     "t": "an",
+     "s": 494,
+     "e": 497
+    }
+   ]
+  },
+  {
+   "s": 497,
+   "e": 521,
+   "words": [
+    {
+     "t": "API",
+     "s": 497,
+     "e": 514
+    }
+   ]
+  },
+  {
+   "s": 521,
+   "e": 548,
+   "words": [
+    {
+     "t": "its",
+     "s": 521,
+     "e": 524
+    },
+    {
+     "t": "front",
+     "s": 524,
+     "e": 531
+    },
+    {
+     "t": "door",
+     "s": 532,
+     "e": 541
+    }
+   ]
+  },
+  {
+   "s": 548,
+   "e": 566,
+   "words": [
+    {
+     "t": "Each",
+     "s": 548,
+     "e": 552
+    },
+    {
+     "t": "knock",
+     "s": 552,
+     "e": 558
+    },
+    {
+     "t": "on",
+     "s": 558,
+     "e": 561
+    },
+    {
+     "t": "that",
+     "s": 561,
+     "e": 566
+    }
+   ]
+  },
+  {
+   "s": 566,
+   "e": 589,
+   "words": [
+    {
+     "t": "door",
+     "s": 566,
+     "e": 577
+    },
+    {
+     "t": "is",
+     "s": 581,
+     "e": 584
+    },
+    {
+     "t": "called",
+     "s": 584,
+     "e": 588
+    },
+    {
+     "t": "a",
+     "s": 588,
+     "e": 589
+    }
+   ]
+  },
+  {
+   "s": 589,
+   "e": 616,
+   "words": [
+    {
+     "t": "request",
+     "s": 589,
+     "e": 608
+    }
+   ]
+  },
+  {
+   "s": 619,
+   "e": 644,
+   "words": [
+    {
+     "t": "Bots",
+     "s": 619,
+     "e": 626
+    },
+    {
+     "t": "like",
+     "s": 626,
+     "e": 630
+    },
+    {
+     "t": "that",
+     "s": 630,
+     "e": 636
+    },
+    {
+     "t": "push",
+     "s": 636,
+     "e": 644
+    }
+   ]
+  },
+  {
+   "s": 644,
+   "e": 686,
+   "words": [
+    {
+     "t": "traffic",
+     "s": 644,
+     "e": 659
+    },
+    {
+     "t": "to",
+     "s": 666,
+     "e": 668
+    },
+    {
+     "t": "twenty",
+     "s": 668,
+     "e": 677
+    },
+    {
+     "t": "five",
+     "s": 677,
+     "e": 685
+    }
+   ]
+  },
+  {
+   "s": 686,
+   "e": 709,
+   "words": [
+    {
+     "t": "thousand",
+     "s": 686,
+     "e": 697
+    },
+    {
+     "t": "requests",
+     "s": 697,
+     "e": 708
+    },
+    {
+     "t": "a",
+     "s": 708,
+     "e": 709
+    }
+   ]
+  },
+  {
+   "s": 709,
+   "e": 728,
+   "words": [
+    {
+     "t": "second",
+     "s": 709,
+     "e": 721
+    }
+   ]
+  },
+  {
+   "s": 728,
+   "e": 761,
+   "words": [
+    {
+     "t": "The",
+     "s": 728,
+     "e": 730
+    },
+    {
+     "t": "servers",
+     "s": 730,
+     "e": 741
+    },
+    {
+     "t": "handle",
+     "s": 742,
+     "e": 752
+    },
+    {
+     "t": "ten",
+     "s": 752,
+     "e": 761
+    }
+   ]
+  },
+  {
+   "s": 761,
+   "e": 783,
+   "words": [
+    {
+     "t": "thousand",
+     "s": 761,
+     "e": 776
+    }
+   ]
+  },
+  {
+   "s": 783,
+   "e": 810,
+   "words": [
+    {
+     "t": "Past",
+     "s": 783,
+     "e": 789
+    },
+    {
+     "t": "that",
+     "s": 789,
+     "e": 794
+    },
+    {
+     "t": "line",
+     "s": 794,
+     "e": 803
+    }
+   ]
+  },
+  {
+   "s": 810,
+   "e": 843,
+   "words": [
+    {
+     "t": "the",
+     "s": 810,
+     "e": 813
+    },
+    {
+     "t": "site",
+     "s": 813,
+     "e": 821
+    },
+    {
+     "t": "crashes",
+     "s": 822,
+     "e": 837
+    },
+    {
+     "t": "for",
+     "s": 837,
+     "e": 841
+    }
+   ]
+  },
+  {
+   "s": 843,
+   "e": 864,
+   "words": [
+    {
+     "t": "everyone",
+     "s": 843,
+     "e": 856
+    }
+   ]
+  },
+  {
+   "s": 868,
+   "e": 887,
+   "words": [
+    {
+     "t": "The",
+     "s": 868,
+     "e": 870
+    },
+    {
+     "t": "fix",
+     "s": 870,
+     "e": 879
+    },
+    {
+     "t": "is",
+     "s": 883,
+     "e": 886
+    },
+    {
+     "t": "a",
+     "s": 886,
+     "e": 887
+    }
+   ]
+  },
+  {
+   "s": 887,
+   "e": 912,
+   "words": [
+    {
+     "t": "rate",
+     "s": 887,
+     "e": 896
+    },
+    {
+     "t": "limit",
+     "s": 896,
+     "e": 904
+    }
+   ]
+  },
+  {
+   "s": 912,
+   "e": 928,
+   "words": [
+    {
+     "t": "a",
+     "s": 912,
+     "e": 913
+    },
+    {
+     "t": "cap",
+     "s": 913,
+     "e": 920
+    },
+    {
+     "t": "on",
+     "s": 920,
+     "e": 922
+    },
+    {
+     "t": "how",
+     "s": 923,
+     "e": 928
+    }
+   ]
+  },
+  {
+   "s": 928,
+   "e": 967,
+   "words": [
+    {
+     "t": "many",
+     "s": 928,
+     "e": 936
+    },
+    {
+     "t": "requests",
+     "s": 937,
+     "e": 950
+    },
+    {
+     "t": "one",
+     "s": 950,
+     "e": 958
+    },
+    {
+     "t": "user",
+     "s": 958,
+     "e": 967
+    }
+   ]
+  },
+  {
+   "s": 967,
+   "e": 983,
+   "words": [
+    {
+     "t": "can",
+     "s": 967,
+     "e": 970
+    },
+    {
+     "t": "send",
+     "s": 970,
+     "e": 981
+    },
+    {
+     "t": "in",
+     "s": 981,
+     "e": 982
+    },
+    {
+     "t": "a",
+     "s": 982,
+     "e": 983
+    }
+   ]
+  },
+  {
+   "s": 983,
+   "e": 1012,
+   "words": [
+    {
+     "t": "window",
+     "s": 983,
+     "e": 992
+    },
+    {
+     "t": "of",
+     "s": 992,
+     "e": 994
+    },
+    {
+     "t": "time",
+     "s": 994,
+     "e": 1004
+    }
+   ]
+  },
+  {
+   "s": 1014,
+   "e": 1038,
+   "words": [
+    {
+     "t": "Think",
+     "s": 1014,
+     "e": 1018
+    },
+    {
+     "t": "of",
+     "s": 1018,
+     "e": 1019
+    },
+    {
+     "t": "a",
+     "s": 1019,
+     "e": 1022
+    },
+    {
+     "t": "bouncer",
+     "s": 1022,
+     "e": 1038
+    }
+   ]
+  },
+  {
+   "s": 1038,
+   "e": 1067,
+   "words": [
+    {
+     "t": "at",
+     "s": 1038,
+     "e": 1041
+    },
+    {
+     "t": "a",
+     "s": 1041,
+     "e": 1042
+    },
+    {
+     "t": "club",
+     "s": 1043,
+     "e": 1050
+    },
+    {
+     "t": "door",
+     "s": 1050,
+     "e": 1060
+    }
+   ]
+  },
+  {
+   "s": 1067,
+   "e": 1102,
+   "words": [
+    {
+     "t": "He's",
+     "s": 1067,
+     "e": 1071
+    },
+    {
+     "t": "your",
+     "s": 1071,
+     "e": 1075
+    },
+    {
+     "t": "rate",
+     "s": 1075,
+     "e": 1082
+    },
+    {
+     "t": "limiter",
+     "s": 1082,
+     "e": 1095
+    }
+   ]
+  },
+  {
+   "s": 1102,
+   "e": 1141,
+   "words": [
+    {
+     "t": "Guests",
+     "s": 1102,
+     "e": 1111
+    },
+    {
+     "t": "are",
+     "s": 1111,
+     "e": 1112
+    },
+    {
+     "t": "your",
+     "s": 1112,
+     "e": 1115
+    },
+    {
+     "t": "requests",
+     "s": 1115,
+     "e": 1134
+    }
+   ]
+  },
+  {
+   "s": 1141,
+   "e": 1158,
+   "words": [
+    {
+     "t": "The",
+     "s": 1141,
+     "e": 1143
+    },
+    {
+     "t": "club",
+     "s": 1143,
+     "e": 1150
+    },
+    {
+     "t": "is",
+     "s": 1152,
+     "e": 1155
+    },
+    {
+     "t": "your",
+     "s": 1155,
+     "e": 1158
+    }
+   ]
+  },
+  {
+   "s": 1158,
+   "e": 1180,
+   "words": [
+    {
+     "t": "server",
+     "s": 1158,
+     "e": 1172
+    }
+   ]
+  },
+  {
+   "s": 1180,
+   "e": 1193,
+   "words": [
+    {
+     "t": "and",
+     "s": 1180,
+     "e": 1181
+    },
+    {
+     "t": "it",
+     "s": 1181,
+     "e": 1183
+    },
+    {
+     "t": "never",
+     "s": 1183,
+     "e": 1188
+    },
+    {
+     "t": "gets",
+     "s": 1188,
+     "e": 1193
+    }
+   ]
+  },
+  {
+   "s": 1193,
+   "e": 1219,
+   "words": [
+    {
+     "t": "too",
+     "s": 1193,
+     "e": 1199
+    },
+    {
+     "t": "packed",
+     "s": 1200,
+     "e": 1211
+    }
+   ]
+  },
+  {
+   "s": 1221,
+   "e": 1258,
+   "words": [
+    {
+     "t": "Each",
+     "s": 1221,
+     "e": 1225
+    },
+    {
+     "t": "shopper's",
+     "s": 1225,
+     "e": 1235
+    },
+    {
+     "t": "request",
+     "s": 1235,
+     "e": 1250
+    }
+   ]
+  },
+  {
+   "s": 1258,
+   "e": 1296,
+   "words": [
+    {
+     "t": "now",
+     "s": 1258,
+     "e": 1264
+    },
+    {
+     "t": "passes",
+     "s": 1264,
+     "e": 1279
+    },
+    {
+     "t": "a",
+     "s": 1279,
+     "e": 1281
+    },
+    {
+     "t": "limiter",
+     "s": 1281,
+     "e": 1295
+    }
+   ]
+  },
+  {
+   "s": 1296,
+   "e": 1331,
+   "words": [
+    {
+     "t": "before",
+     "s": 1296,
+     "e": 1304
+    },
+    {
+     "t": "the",
+     "s": 1304,
+     "e": 1306
+    },
+    {
+     "t": "API",
+     "s": 1306,
+     "e": 1324
+    }
+   ]
+  },
+  {
+   "s": 1331,
+   "e": 1354,
+   "words": [
+    {
+     "t": "When",
+     "s": 1331,
+     "e": 1332
+    },
+    {
+     "t": "the",
+     "s": 1332,
+     "e": 1334
+    },
+    {
+     "t": "bot",
+     "s": 1334,
+     "e": 1342
+    },
+    {
+     "t": "floods",
+     "s": 1342,
+     "e": 1354
+    }
+   ]
+  },
+  {
+   "s": 1354,
+   "e": 1366,
+   "words": [
+    {
+     "t": "it",
+     "s": 1354,
+     "e": 1359
+    }
+   ]
+  },
+  {
+   "s": 1366,
+   "e": 1401,
+   "words": [
+    {
+     "t": "extras",
+     "s": 1366,
+     "e": 1376
+    },
+    {
+     "t": "bounce",
+     "s": 1377,
+     "e": 1386
+    },
+    {
+     "t": "back",
+     "s": 1386,
+     "e": 1396
+    },
+    {
+     "t": "with",
+     "s": 1396,
+     "e": 1400
+    }
+   ]
+  },
+  {
+   "s": 1401,
+   "e": 1437,
+   "words": [
+    {
+     "t": "a",
+     "s": 1401,
+     "e": 1402
+    },
+    {
+     "t": "429",
+     "s": 1402,
+     "e": 1430
+    }
+   ]
+  },
+  {
+   "s": 1437,
+   "e": 1475,
+   "words": [
+    {
+     "t": "Normal",
+     "s": 1437,
+     "e": 1447
+    },
+    {
+     "t": "taps",
+     "s": 1447,
+     "e": 1458
+    },
+    {
+     "t": "still",
+     "s": 1463,
+     "e": 1470
+    },
+    {
+     "t": "go",
+     "s": 1470,
+     "e": 1475
+    }
+   ]
+  },
+  {
+   "s": 1475,
+   "e": 1494,
+   "words": [
+    {
+     "t": "through",
+     "s": 1475,
+     "e": 1486
+    }
+   ]
+  },
+  {
+   "s": 1497,
+   "e": 1512,
+   "words": [
+    {
+     "t": "It",
+     "s": 1497,
+     "e": 1499
+    },
+    {
+     "t": "counts",
+     "s": 1499,
+     "e": 1507
+    },
+    {
+     "t": "with",
+     "s": 1508,
+     "e": 1510
+    },
+    {
+     "t": "a",
+     "s": 1510,
+     "e": 1511
+    }
+   ]
+  },
+  {
+   "s": 1512,
+   "e": 1538,
+   "words": [
+    {
+     "t": "token",
+     "s": 1512,
+     "e": 1521
+    },
+    {
+     "t": "bucket",
+     "s": 1521,
+     "e": 1531
+    }
+   ]
+  },
+  {
+   "s": 1538,
+   "e": 1572,
+   "words": [
+    {
+     "t": "one",
+     "s": 1538,
+     "e": 1546
+    },
+    {
+     "t": "per",
+     "s": 1546,
+     "e": 1552
+    },
+    {
+     "t": "user",
+     "s": 1552,
+     "e": 1565
+    }
+   ]
+  },
+  {
+   "s": 1572,
+   "e": 1603,
+   "words": [
+    {
+     "t": "Each",
+     "s": 1572,
+     "e": 1577
+    },
+    {
+     "t": "request",
+     "s": 1577,
+     "e": 1594
+    },
+    {
+     "t": "spends",
+     "s": 1594,
+     "e": 1602
+    },
+    {
+     "t": "a",
+     "s": 1602,
+     "e": 1603
+    }
+   ]
+  },
+  {
+   "s": 1603,
+   "e": 1622,
+   "words": [
+    {
+     "t": "token",
+     "s": 1603,
+     "e": 1614
+    }
+   ]
+  },
+  {
+   "s": 1622,
+   "e": 1659,
+   "words": [
+    {
+     "t": "A",
+     "s": 1622,
+     "e": 1623
+    },
+    {
+     "t": "flood",
+     "s": 1623,
+     "e": 1633
+    },
+    {
+     "t": "empties",
+     "s": 1637,
+     "e": 1647
+    },
+    {
+     "t": "it",
+     "s": 1648,
+     "e": 1652
+    }
+   ]
+  },
+  {
+   "s": 1659,
+   "e": 1684,
+   "words": [
+    {
+     "t": "and",
+     "s": 1659,
+     "e": 1661
+    },
+    {
+     "t": "a",
+     "s": 1661,
+     "e": 1662
+    },
+    {
+     "t": "tap",
+     "s": 1662,
+     "e": 1670
+    },
+    {
+     "t": "slowly",
+     "s": 1671,
+     "e": 1684
+    }
+   ]
+  },
+  {
+   "s": 1684,
+   "e": 1717,
+   "words": [
+    {
+     "t": "drips",
+     "s": 1684,
+     "e": 1696
+    },
+    {
+     "t": "new",
+     "s": 1696,
+     "e": 1703
+    },
+    {
+     "t": "ones",
+     "s": 1703,
+     "e": 1709
+    },
+    {
+     "t": "back",
+     "s": 1709,
+     "e": 1717
+    }
+   ]
+  },
+  {
+   "s": 1717,
+   "e": 1731,
+   "words": [
+    {
+     "t": "in",
+     "s": 1717,
+     "e": 1723
+    }
+   ]
+  },
+  {
+   "s": 1733,
+   "e": 1767,
+   "words": [
+    {
+     "t": "A",
+     "s": 1733,
+     "e": 1735
+    },
+    {
+     "t": "typical",
+     "s": 1735,
+     "e": 1745
+    },
+    {
+     "t": "bucket",
+     "s": 1745,
+     "e": 1756
+    },
+    {
+     "t": "holds",
+     "s": 1756,
+     "e": 1765
+    }
+   ]
+  },
+  {
+   "s": 1767,
+   "e": 1830,
+   "words": [
+    {
+     "t": "ten",
+     "s": 1767,
+     "e": 1779
+    },
+    {
+     "t": "tokens",
+     "s": 1780,
+     "e": 1798
+    },
+    {
+     "t": "and",
+     "s": 1805,
+     "e": 1811
+    },
+    {
+     "t": "refills",
+     "s": 1811,
+     "e": 1830
+    }
+   ]
+  },
+  {
+   "s": 1830,
+   "e": 1856,
+   "words": [
+    {
+     "t": "one",
+     "s": 1830,
+     "e": 1835
+    },
+    {
+     "t": "a",
+     "s": 1835,
+     "e": 1836
+    },
+    {
+     "t": "second",
+     "s": 1836,
+     "e": 1848
+    }
+   ]
+  },
+  {
+   "s": 1856,
+   "e": 1901,
+   "words": [
+    {
+     "t": "Shoppers",
+     "s": 1856,
+     "e": 1869
+    },
+    {
+     "t": "never",
+     "s": 1870,
+     "e": 1879
+    },
+    {
+     "t": "notice",
+     "s": 1879,
+     "e": 1894
+    }
+   ]
+  },
+  {
+   "s": 1901,
+   "e": 1917,
+   "words": [
+    {
+     "t": "The",
+     "s": 1901,
+     "e": 1903
+    },
+    {
+     "t": "bot",
+     "s": 1903,
+     "e": 1909
+    },
+    {
+     "t": "hits",
+     "s": 1909,
+     "e": 1914
+    },
+    {
+     "t": "the",
+     "s": 1914,
+     "e": 1916
+    }
+   ]
+  },
+  {
+   "s": 1917,
+   "e": 1934,
+   "words": [
+    {
+     "t": "wall",
+     "s": 1917,
+     "e": 1926
+    }
+   ]
+  },
+  {
+   "s": 1937,
+   "e": 1973,
+   "words": [
+    {
+     "t": "The",
+     "s": 1937,
+     "e": 1940
+    },
+    {
+     "t": "obvious",
+     "s": 1940,
+     "e": 1952
+    },
+    {
+     "t": "fix",
+     "s": 1952,
+     "e": 1965
+    },
+    {
+     "t": "is",
+     "s": 1970,
+     "e": 1973
+    }
+   ]
+  },
+  {
+   "s": 1973,
+   "e": 2017,
+   "words": [
+    {
+     "t": "a",
+     "s": 1973,
+     "e": 1974
+    },
+    {
+     "t": "counter",
+     "s": 1975,
+     "e": 1986
+    },
+    {
+     "t": "that",
+     "s": 1986,
+     "e": 1993
+    },
+    {
+     "t": "resets",
+     "s": 1993,
+     "e": 2012
+    }
+   ]
+  },
+  {
+   "s": 2017,
+   "e": 2040,
+   "words": [
+    {
+     "t": "each",
+     "s": 2017,
+     "e": 2023
+    },
+    {
+     "t": "minute",
+     "s": 2023,
+     "e": 2033
+    }
+   ]
+  },
+  {
+   "s": 2040,
+   "e": 2055,
+   "words": [
+    {
+     "t": "But",
+     "s": 2040,
+     "e": 2042
+    },
+    {
+     "t": "a",
+     "s": 2042,
+     "e": 2043
+    },
+    {
+     "t": "bot",
+     "s": 2043,
+     "e": 2051
+    },
+    {
+     "t": "can",
+     "s": 2051,
+     "e": 2055
+    }
+   ]
+  },
+  {
+   "s": 2055,
+   "e": 2080,
+   "words": [
+    {
+     "t": "send",
+     "s": 2055,
+     "e": 2061
+    },
+    {
+     "t": "a",
+     "s": 2061,
+     "e": 2062
+    },
+    {
+     "t": "hundred",
+     "s": 2062,
+     "e": 2077
+    },
+    {
+     "t": "at",
+     "s": 2077,
+     "e": 2080
+    }
+   ]
+  },
+  {
+   "s": 2080,
+   "e": 2127,
+   "words": [
+    {
+     "t": "11:59",
+     "s": 2080,
+     "e": 2110
+    },
+    {
+     "t": "and",
+     "s": 2114,
+     "e": 2116
+    },
+    {
+     "t": "a",
+     "s": 2116,
+     "e": 2117
+    },
+    {
+     "t": "hundred",
+     "s": 2117,
+     "e": 2127
+    }
+   ]
+  },
+  {
+   "s": 2127,
+   "e": 2157,
+   "words": [
+    {
+     "t": "at",
+     "s": 2127,
+     "e": 2129
+    },
+    {
+     "t": "12:00",
+     "s": 2129,
+     "e": 2150
+    }
+   ]
+  },
+  {
+   "s": 2157,
+   "e": 2179,
+   "words": [
+    {
+     "t": "A",
+     "s": 2157,
+     "e": 2158
+    },
+    {
+     "t": "bucket",
+     "s": 2158,
+     "e": 2167
+    },
+    {
+     "t": "has",
+     "s": 2168,
+     "e": 2173
+    },
+    {
+     "t": "no",
+     "s": 2173,
+     "e": 2179
+    }
+   ]
+  },
+  {
+   "s": 2179,
+   "e": 2203,
+   "words": [
+    {
+     "t": "reset",
+     "s": 2179,
+     "e": 2195
+    }
+   ]
+  },
+  {
+   "s": 2206,
+   "e": 2233,
+   "words": [
+    {
+     "t": "Back",
+     "s": 2206,
+     "e": 2210
+    },
+    {
+     "t": "to",
+     "s": 2211,
+     "e": 2213
+    },
+    {
+     "t": "the",
+     "s": 2213,
+     "e": 2215
+    },
+    {
+     "t": "sale",
+     "s": 2215,
+     "e": 2226
+    }
+   ]
+  },
+  {
+   "s": 2233,
+   "e": 2258,
+   "words": [
+    {
+     "t": "The",
+     "s": 2233,
+     "e": 2235
+    },
+    {
+     "t": "bot",
+     "s": 2236,
+     "e": 2244
+    },
+    {
+     "t": "gets",
+     "s": 2244,
+     "e": 2250
+    },
+    {
+     "t": "ten",
+     "s": 2250,
+     "e": 2258
+    }
+   ]
+  },
+  {
+   "s": 2258,
+   "e": 2280,
+   "words": [
+    {
+     "t": "taps",
+     "s": 2258,
+     "e": 2274
+    }
+   ]
+  },
+  {
+   "s": 2280,
+   "e": 2324,
+   "words": [
+    {
+     "t": "then",
+     "s": 2280,
+     "e": 2284
+    },
+    {
+     "t": "a",
+     "s": 2288,
+     "e": 2289
+    },
+    {
+     "t": "429",
+     "s": 2290,
+     "e": 2317
+    }
+   ]
+  },
+  {
+   "s": 2324,
+   "e": 2355,
+   "words": [
+    {
+     "t": "Real",
+     "s": 2324,
+     "e": 2329
+    },
+    {
+     "t": "shoppers",
+     "s": 2329,
+     "e": 2341
+    },
+    {
+     "t": "like",
+     "s": 2341,
+     "e": 2345
+    },
+    {
+     "t": "Priya",
+     "s": 2345,
+     "e": 2354
+    }
+   ]
+  },
+  {
+   "s": 2355,
+   "e": 2387,
+   "words": [
+    {
+     "t": "get",
+     "s": 2355,
+     "e": 2359
+    },
+    {
+     "t": "their",
+     "s": 2359,
+     "e": 2364
+    },
+    {
+     "t": "orders",
+     "s": 2364,
+     "e": 2379
+    }
+   ]
+  },
+  {
+   "s": 2387,
+   "e": 2409,
+   "words": [
+    {
+     "t": "and",
+     "s": 2387,
+     "e": 2389
+    },
+    {
+     "t": "the",
+     "s": 2389,
+     "e": 2391
+    },
+    {
+     "t": "site",
+     "s": 2391,
+     "e": 2399
+    },
+    {
+     "t": "stays",
+     "s": 2399,
+     "e": 2409
+    }
+   ]
+  },
+  {
+   "s": 2409,
+   "e": 2424,
+   "words": [
+    {
+     "t": "up",
+     "s": 2409,
+     "e": 2416
+    }
+   ]
+  },
+  {
+   "s": 2427,
+   "e": 2458,
+   "words": [
+    {
+     "t": "GitHub",
+     "s": 2427,
+     "e": 2436
+    },
+    {
+     "t": "allows",
+     "s": 2438,
+     "e": 2447
+    },
+    {
+     "t": "five",
+     "s": 2447,
+     "e": 2458
+    }
+   ]
+  },
+  {
+   "s": 2458,
+   "e": 2504,
+   "words": [
+    {
+     "t": "thousand",
+     "s": 2458,
+     "e": 2471
+    },
+    {
+     "t": "API",
+     "s": 2474,
+     "e": 2489
+    },
+    {
+     "t": "requests",
+     "s": 2489,
+     "e": 2502
+    },
+    {
+     "t": "an",
+     "s": 2502,
+     "e": 2504
+    }
+   ]
+  },
+  {
+   "s": 2504,
+   "e": 2521,
+   "words": [
+    {
+     "t": "hour",
+     "s": 2504,
+     "e": 2514
+    }
+   ]
+  },
+  {
+   "s": 2521,
+   "e": 2552,
+   "words": [
+    {
+     "t": "Stripe",
+     "s": 2521,
+     "e": 2530
+    },
+    {
+     "t": "guards",
+     "s": 2530,
+     "e": 2539
+    },
+    {
+     "t": "payments",
+     "s": 2539,
+     "e": 2552
+    }
+   ]
+  },
+  {
+   "s": 2552,
+   "e": 2587,
+   "words": [
+    {
+     "t": "with",
+     "s": 2552,
+     "e": 2556
+    },
+    {
+     "t": "token",
+     "s": 2556,
+     "e": 2565
+    },
+    {
+     "t": "buckets",
+     "s": 2565,
+     "e": 2580
+    }
+   ]
+  },
+  {
+   "s": 2587,
+   "e": 2628,
+   "words": [
+    {
+     "t": "Your",
+     "s": 2587,
+     "e": 2590
+    },
+    {
+     "t": "bank's",
+     "s": 2591,
+     "e": 2600
+    },
+    {
+     "t": "OTP",
+     "s": 2604,
+     "e": 2618
+    },
+    {
+     "t": "page",
+     "s": 2619,
+     "e": 2628
+    }
+   ]
+  },
+  {
+   "s": 2628,
+   "e": 2661,
+   "words": [
+    {
+     "t": "locks",
+     "s": 2628,
+     "e": 2642
+    },
+    {
+     "t": "after",
+     "s": 2646,
+     "e": 2652
+    },
+    {
+     "t": "a",
+     "s": 2652,
+     "e": 2653
+    },
+    {
+     "t": "few",
+     "s": 2653,
+     "e": 2661
+    }
+   ]
+  },
+  {
+   "s": 2661,
+   "e": 2691,
+   "words": [
+    {
+     "t": "wrong",
+     "s": 2661,
+     "e": 2667
+    },
+    {
+     "t": "tries",
+     "s": 2667,
+     "e": 2683
+    }
+   ]
+  },
+  {
+   "s": 2694,
+   "e": 2725,
+   "words": [
+    {
+     "t": "A",
+     "s": 2694,
+     "e": 2696
+    },
+    {
+     "t": "rate",
+     "s": 2696,
+     "e": 2705
+    },
+    {
+     "t": "limit",
+     "s": 2705,
+     "e": 2715
+    },
+    {
+     "t": "caps",
+     "s": 2715,
+     "e": 2725
+    }
+   ]
+  },
+  {
+   "s": 2725,
+   "e": 2766,
+   "words": [
+    {
+     "t": "requests",
+     "s": 2725,
+     "e": 2740
+    },
+    {
+     "t": "per",
+     "s": 2740,
+     "e": 2745
+    },
+    {
+     "t": "user",
+     "s": 2746,
+     "e": 2759
+    }
+   ]
+  },
+  {
+   "s": 2766,
+   "e": 2788,
+   "words": [
+    {
+     "t": "usually",
+     "s": 2766,
+     "e": 2774
+    },
+    {
+     "t": "with",
+     "s": 2774,
+     "e": 2778
+    },
+    {
+     "t": "a",
+     "s": 2778,
+     "e": 2779
+    },
+    {
+     "t": "token",
+     "s": 2779,
+     "e": 2788
+    }
+   ]
+  },
+  {
+   "s": 2788,
+   "e": 2819,
+   "words": [
+    {
+     "t": "bucket",
+     "s": 2788,
+     "e": 2797
+    },
+    {
+     "t": "that",
+     "s": 2797,
+     "e": 2804
+    },
+    {
+     "t": "refills",
+     "s": 2804,
+     "e": 2819
+    }
+   ]
+  },
+  {
+   "s": 2819,
+   "e": 2842,
+   "words": [
+    {
+     "t": "steadily",
+     "s": 2819,
+     "e": 2834
+    }
+   ]
+  },
+  {
+   "s": 2842,
+   "e": 2866,
+   "words": [
+    {
+     "t": "Too",
+     "s": 2842,
+     "e": 2846
+    },
+    {
+     "t": "strict",
+     "s": 2846,
+     "e": 2859
+    }
+   ]
+  },
+  {
+   "s": 2866,
+   "e": 2894,
+   "words": [
+    {
+     "t": "and",
+     "s": 2866,
+     "e": 2870
+    },
+    {
+     "t": "real",
+     "s": 2870,
+     "e": 2879
+    },
+    {
+     "t": "users",
+     "s": 2879,
+     "e": 2890
+    },
+    {
+     "t": "get",
+     "s": 2890,
+     "e": 2894
+    }
+   ]
+  },
+  {
+   "s": 2894,
+   "e": 2915,
+   "words": [
+    {
+     "t": "blocked",
+     "s": 2894,
+     "e": 2907
+    }
+   ]
+  },
+  {
+   "s": 2915,
+   "e": 2934,
+   "words": [
+    {
+     "t": "What",
+     "s": 2915,
+     "e": 2918
+    },
+    {
+     "t": "limit",
+     "s": 2918,
+     "e": 2926
+    },
+    {
+     "t": "would",
+     "s": 2926,
+     "e": 2931
+    },
+    {
+     "t": "you",
+     "s": 2931,
+     "e": 2934
+    }
+   ]
+  },
+  {
+   "s": 2934,
+   "e": 2960,
+   "words": [
+    {
+     "t": "set",
+     "s": 2934,
+     "e": 2944
+    },
+    {
+     "t": "on",
+     "s": 2945,
+     "e": 2947
+    },
+    {
+     "t": "a",
+     "s": 2947,
+     "e": 2948
+    },
+    {
+     "t": "login",
+     "s": 2949,
+     "e": 2959
+    }
+   ]
+  },
+  {
+   "s": 2960,
+   "e": 2983,
+   "words": [
+    {
+     "t": "page?",
+     "s": 2960,
+     "e": 2975
+    }
+   ]
+  }
+ ]
+}

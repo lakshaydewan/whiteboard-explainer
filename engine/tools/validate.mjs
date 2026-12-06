@@ -1,0 +1,392 @@
+#!/usr/bin/env node
+// Checks a script.json before any audio or rendering. Every limit here matches
+// what the scene layouts can hold without overflowing, so a script that passes
+// renders cleanly. Usage: node tools/validate.mjs videos/<slug>/script.json
+import fs from "node:fs";
+
+const file = process.argv[2];
+if (!file) {
+  console.error("usage: node tools/validate.mjs <script.json>");
+  process.exit(2);
+}
+let doc;
+try {
+  doc = JSON.parse(fs.readFileSync(file, "utf8"));
+} catch (e) {
+  console.error(`ERROR cannot read ${file} as JSON: ${e.message}`);
+  process.exit(1);
+}
+
+const errors = [];
+const warns = [];
+const err = (where, msg) => errors.push(`${where}: ${msg}`);
+const warn = (where, msg) => warns.push(`${where}: ${msg}`);
+const str = (v) => typeof v === "string" && v.trim().length > 0;
+const words = (s) => (s || "").trim().split(/\s+/).filter(Boolean);
+const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+const text = (where, v, max, { required = true, min = 1 } = {}) => {
+  if (v === undefined || v === null || v === "") {
+    if (required) err(where, "is required");
+    return;
+  }
+  if (typeof v !== "string") return err(where, "must be a string");
+  if (v.length < min) err(where, `is too short (min ${min} chars)`);
+  if (v.length > max) err(where, `is ${v.length} chars, max ${max}: "${v}"`);
+};
+const arr = (where, v, min, max) => {
+  if (!Array.isArray(v)) return err(where, "must be an array"), false;
+  if (v.length < min || v.length > max) err(where, `needs ${min} to ${max} entries, has ${v.length}`);
+  return true;
+};
+const itemText = (x) => (typeof x === "string" ? x : x && (x.text ?? x.label));
+
+// Icon names come straight from the engine's icon set, so the list can never drift.
+const ICON_SRC = fs.readFileSync(new URL("../src/ui/Icons.tsx", import.meta.url), "utf8");
+const ICONS = [...ICON_SRC.slice(ICON_SRC.indexOf("export const ICONS"), ICON_SRC.indexOf("export const ICON_NAMES")).matchAll(/^  ([a-z]+): /gm)].map((m) => m[1]);
+const near = (name) => {
+  const d = (a, b) => {
+    const m = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+    for (let j = 1; j <= b.length; j++) m[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return m[a.length][b.length];
+  };
+  return ICONS.map((n) => [n, d(name, n)]).sort((a, b) => a[1] - b[1]).slice(0, 3).map((x) => x[0]);
+};
+// Every "icon" or "analogyIcon" value anywhere inside a scene, with its path.
+const iconsIn = (v, path, out = []) => {
+  if (Array.isArray(v)) v.forEach((x, j) => iconsIn(x, `${path}[${j}]`, out));
+  else if (v && typeof v === "object")
+    for (const [k, x] of Object.entries(v)) {
+      if ((k === "icon" || k === "analogyIcon") && x !== undefined) out.push([`${path}.${k}`, x]);
+      else if (k !== "cues") iconsIn(x, `${path}.${k}`, out);
+    }
+  return out;
+};
+
+// --- video level
+if (!/^[a-z0-9][a-z0-9-]{2,40}$/.test(doc.slug || "")) err("slug", 'must be lowercase letters, numbers and dashes, like "kubernetes-basics"');
+text("title", doc.title, 40);
+text("topic", doc.topic, 24);
+text("coverNote", doc.coverNote, 40, { required: false });
+if (!doc.post || !str(doc.post.caption)) err("post.caption", "is required (the Instagram caption)");
+else if (doc.post.caption.length > 600) warn("post.caption", "is long; keep it under 600 chars");
+if (!doc.post || !Array.isArray(doc.post.hashtags) || doc.post.hashtags.length < 3) err("post.hashtags", "needs 3 to 12 hashtags");
+
+// The glossary: every term a beginner might not know, with the plain words used to explain it.
+// Writing it forces the script to explain each buzzword before relying on it.
+if (!Array.isArray(doc.terms) || doc.terms.length === 0) warn("terms", 'list the jargon this video uses, like [{ "term": "partition", "plain": "one slice of a topic, stored on one server" }]. Every term must be explained in the narration the first time it is said');
+const TYPES = ["hook", "define", "stat", "list", "takeaway", "flow", "cluster", "cycle", "compare", "code", "bucket", "traffic", "meter", "screen", "uses", "analogy"];
+const scenes = doc.scenes;
+if (arr("scenes", scenes, 5, 16)) {
+  if (!["hook", "stat", "define", "meter", "screen"].includes(scenes[0]?.type)) err("scenes[0]", "the first scene must be a hook, stat, meter, screen or define scene");
+  if (scenes[scenes.length - 1]?.type !== "takeaway") err(`scenes[${scenes.length - 1}]`, "the last scene must be a takeaway scene");
+  let total = 0;
+  let spokenTotal = 0;
+  scenes.forEach((s, i) => {
+    const w = `scenes[${i}] (${s.type})`;
+    if (!TYPES.includes(s.type)) return err(w, `unknown type "${s.type}". Use one of: ${TYPES.join(", ")}`);
+    text(`${w}.title`, s.title, 34, { min: 3 });
+    if (!str(s.narration)) return err(`${w}.narration`, "is required");
+    const n = words(s.narration).length;
+    total += n;
+    // "3.12" is read as four words and "3,000" as two, so count numbers the way the voice says them.
+    spokenTotal += n + words(s.narration).reduce((a, x) => {
+      const d = x.match(/\d[\d,]*(?:\.(\d+))?/);
+      return a + (!d ? 0 : d[1] ? 1 + d[1].length : d[0].replace(/,/g, "").length > 1 ? 1 : 0);
+    }, 0);
+    if (n < 6) err(`${w}.narration`, `has ${n} words; a scene needs at least 6`);
+    if (n > 50) err(`${w}.narration`, `has ${n} words, max 50. Split it into two scenes`);
+    else if (n > 36) warn(`${w}.narration`, `has ${n} words; scenes over 36 words feel slow. Split it into two scenes with two pictures`);
+    if (i === 0 && n > 22) warn(`${w}.narration`, `the hook has ${n} words; keep it under 22 so the first cut comes within 6 seconds`);
+    if (/[—–]/.test(s.narration)) err(`${w}.narration`, "contains a dash character; use a comma or a full stop (TTS pauses oddly on dashes)");
+    if (/[()\[\]{}*_#`]/.test(s.narration)) err(`${w}.narration`, "contains brackets or markdown symbols; narration is read aloud, write it as speech");
+
+    const spoken = words(s.narration).map(norm);
+    const cueOk = (where, cue) => {
+      if (cue === undefined || cue === null) return;
+      if (!str(cue)) return err(where, "cue must be a word from the narration");
+      const parts = cue.split(/\s+/).map(norm).filter(Boolean);
+      const hit = spoken.some((_, k) => parts.every((p, j) => spoken[k + j] && spoken[k + j].startsWith(p)));
+      if (!hit) err(where, `cue "${cue}" is not in this scene's narration, so the cut would not line up with the voice`);
+    };
+    for (const [k, v] of Object.entries(s.cues || {})) cueOk(`${w}.cues.${k}`, v);
+    // Animated scenes need narration time after their motion starts. A start or burst cue said in the
+    // last third leaves the board still (or the burst unseen) for most of the scene.
+    const cuePos = (cue) => {
+      if (!str(cue)) return -1;
+      const parts = cue.split(/\s+/).map(norm).filter(Boolean);
+      return spoken.findIndex((_, k) => parts.every((p, j) => spoken[k + j] && spoken[k + j].startsWith(p)));
+    };
+    if (["bucket", "traffic", "meter"].includes(s.type) && spoken.length) {
+      for (const key of ["start", "burst", "down"]) {
+        const at = cuePos(s.cues?.[key]);
+        if (at >= 0 && at / spoken.length > 0.6) warn(`${w}.cues.${key}`, `"${s.cues[key]}" comes ${Math.round((at / spoken.length) * 100)}% of the way through the narration, so the motion has little time to play. Say it in the first 60%`);
+      }
+      // Orbs only travel to targets already drawn, so a target named late sits empty for most of the scene.
+      if (s.type === "traffic")
+        (s.targets || []).forEach((x, j) => {
+          const at = cuePos(x?.cue);
+          if (at >= 0 && at / spoken.length > 0.7) warn(`${w}.targets[${j}].cue`, `"${x.cue}" comes ${Math.round((at / spoken.length) * 100)}% of the way through the narration, so orbs reach this target only at the very end. Name it earlier, unless it is a deliberate last-moment reveal`);
+        });
+    }
+    const cueItems = (list, key) => (list || []).forEach((x, j) => x && typeof x === "object" && cueOk(`${w}.${key}[${j}].cue`, x.cue));
+
+    // Elements are drawn in a fixed order per scene type, and each cue is searched for after the
+    // previous one. A cue said earlier than the one before it still works, but its element pops in
+    // early and out of order, so flag it.
+    const C = s.cues || {};
+    const each = (list) => (Array.isArray(list) ? list.map((x) => (x && typeof x === "object" ? x.cue : undefined)) : []);
+    const order = {
+      hook: [C.annotation, C.note], // the big word is drawn first whatever its cue
+      define: [C.term, C.definition, ...each(s.examples), C.analogy],
+      stat: [C.value, C.label, C.note],
+      list: each(s.items),
+      takeaway: [C.line, C.key, C.cta], // checks match anywhere
+      flow: each(s.nodes),
+      cluster: [C.label, ...each(s.groups)],
+      cycle: each(s.nodes), // center matches anywhere
+      compare: [C.left, C.right, C.verdict],
+      code: [C.card, C.highlight, C.note],
+      bucket: [C.bucket, C.start, C.burst],
+      traffic: [s.source?.cue, s.middle?.cue, ...each(s.targets), C.start, C.burst],
+      meter: [C.start, C.limit, C.note],
+      screen: [C.card, ...each(s.rows), C.status, C.note],
+      uses: each(s.items),
+      analogy: [...(Array.isArray(s.pairs) ? s.pairs.flatMap((p) => [p?.from?.cue, p?.to?.cue]) : []), C.note],
+    }[s.type] || [];
+    let cursor = 0;
+    for (const cue of order) {
+      if (!str(cue)) continue;
+      const parts = cue.split(/\s+/).map(norm).filter(Boolean);
+      const at = (from) => {
+        for (let k = from; k < spoken.length; k++) if (parts.every((p, j) => spoken[k + j] && spoken[k + j].startsWith(p))) return k;
+        return -1;
+      };
+      const k = at(cursor);
+      if (k >= 0) cursor = k + 1;
+      else if (at(0) >= 0) warn(w, `cue "${cue}" is spoken before the previous element's cue, so it will appear early and out of order. Pick a later word or reorder the narration`);
+    }
+
+    switch (s.type) {
+      case "hook":
+        text(`${w}.big`, s.big, 8);
+        text(`${w}.annotation`, s.annotation, 20, { required: false });
+        text(`${w}.note`, s.note, 60, { required: false });
+        if (s.iconTone !== undefined && s.iconTone !== "bad") err(`${w}.iconTone`, 'must be "bad" (draws the icon red and crossed out) or left out');
+        break;
+      case "define":
+        text(`${w}.term`, s.term, 16);
+        text(`${w}.definition`, s.definition, 110);
+        if (s.examples !== undefined && arr(`${w}.examples`, s.examples, 1, 3)) s.examples.forEach((x, j) => text(`${w}.examples[${j}]`, itemText(x), 16));
+        text(`${w}.analogy`, s.analogy, 70, { required: false });
+        cueItems(s.examples, "examples");
+        break;
+      case "stat":
+        text(`${w}.value`, s.value, 7);
+        text(`${w}.label`, s.label, 40);
+        text(`${w}.note`, s.note, 60, { required: false });
+        break;
+      case "list":
+        if (arr(`${w}.items`, s.items, 2, 5)) s.items.forEach((x, j) => text(`${w}.items[${j}]`, itemText(x), 34));
+        if (s.style && !["check", "number", "cross"].includes(s.style)) err(`${w}.style`, 'must be "check", "number" or "cross"');
+        cueItems(s.items, "items");
+        break;
+      case "takeaway":
+        if (s.recap !== undefined && arr(`${w}.recap`, s.recap, 2, 4)) {
+          s.recap.forEach((x, j) => {
+            if (!x || !str(x.icon)) err(`${w}.recap[${j}].icon`, "is required");
+            text(`${w}.recap[${j}].label`, x?.label, s.recap.length === 4 ? 12 : 16, { required: false });
+          });
+          cueItems(s.recap, "recap");
+          if (Array.isArray(s.checks) && s.checks.length > 2) err(`${w}.checks`, "with a recap there is room for 2 checks at most");
+        }
+        text(`${w}.line`, s.line, 120);
+        text(`${w}.key`, s.key, 50);
+        if ((s.line || "").length + (s.key || "").length > 160) err(`${w}`, "line + key is over 160 chars");
+        if (s.checks !== undefined && arr(`${w}.checks`, s.checks, 1, 3)) s.checks.forEach((x, j) => text(`${w}.checks[${j}]`, itemText(x), s.cta ? 20 : 34));
+        (Array.isArray(s.checks) ? s.checks : []).forEach((x, j) => { if (x && typeof x === "object" && x.tone !== undefined && !["good", "bad"].includes(x.tone)) err(`${w}.checks[${j}].tone`, `must be "good" or "bad", got "${x.tone}"`); });
+        text(`${w}.cta`, s.cta, 30, { required: false });
+        cueItems(s.checks, "checks");
+        break;
+      case "flow":
+        if (arr(`${w}.nodes`, s.nodes, 2, 5))
+          s.nodes.forEach((x, j) => {
+            text(`${w}.nodes[${j}].label`, x?.label, 18);
+            text(`${w}.nodes[${j}].sub`, x?.sub, 24, { required: false });
+          });
+        if (s.links !== undefined && arr(`${w}.links`, s.links, 0, Math.max(0, (s.nodes || []).length - 1)))
+          s.links.forEach((x, j) => text(`${w}.links[${j}]`, x, (s.nodes || []).length >= 4 ? 14 : 22, { required: false }));
+        cueItems(s.nodes, "nodes");
+        break;
+      case "cluster":
+        text(`${w}.label`, s.label, 20);
+        if (arr(`${w}.groups`, s.groups, 1, 3))
+          s.groups.forEach((g, j) => {
+            text(`${w}.groups[${j}].label`, g?.label, 22);
+            if (arr(`${w}.groups[${j}].items`, g?.items, 1, 6)) {
+              g.items.forEach((x, k) => text(`${w}.groups[${j}].items[${k}]`, itemText(x), 12));
+              const chars = g.items.map(itemText).join("").length + g.items.filter((x) => x && x.icon).length * 4;
+              if (chars > (g.icon ? 44 : 56)) err(`${w}.groups[${j}].items`, "too much for one group row; shorten the items or drop some icons");
+            }
+          });
+        cueItems(s.groups, "groups");
+        break;
+      case "cycle":
+        if (arr(`${w}.nodes`, s.nodes, 3, 4))
+          s.nodes.forEach((x, j) => {
+            text(`${w}.nodes[${j}].label`, x?.label, 14);
+            text(`${w}.nodes[${j}].sub`, x?.sub, 18, { required: false });
+          });
+        text(`${w}.center`, s.center, 16, { required: false });
+        cueItems(s.nodes, "nodes");
+        break;
+      case "compare":
+        for (const side of ["left", "right"]) {
+          const v = s[side];
+          if (!v) {
+            err(`${w}.${side}`, "is required");
+            continue;
+          }
+          text(`${w}.${side}.title`, v.title, 16);
+          if (arr(`${w}.${side}.points`, v.points, 1, 4)) v.points.forEach((x, j) => text(`${w}.${side}.points[${j}]`, x, 24));
+          if (v.tone && !["good", "bad", "neutral"].includes(v.tone)) err(`${w}.${side}.tone`, 'must be "good", "bad" or "neutral"');
+        }
+        text(`${w}.verdict`, s.verdict, 60, { required: false });
+        break;
+      case "code":
+        text(`${w}.file`, s.file, 30, { required: false });
+        if (arr(`${w}.lines`, s.lines, 1, 12)) s.lines.forEach((x, j) => typeof x !== "string" ? err(`${w}.lines[${j}]`, "must be a string") : x.length > 38 && err(`${w}.lines[${j}]`, `is ${x.length} chars, max 38`));
+        (s.highlight || []).forEach((h) => (!Number.isInteger(h) || h < 0 || h >= (s.lines || []).length) && err(`${w}.highlight`, `line index ${h} does not exist`));
+        text(`${w}.note`, s.note, 60, { required: false });
+        break;
+      case "bucket":
+        text(`${w}.label`, s.label, 22);
+        if (s.capacity !== undefined && (!Number.isInteger(s.capacity) || s.capacity < 3 || s.capacity > 12)) err(`${w}.capacity`, "must be a whole number from 3 to 12 (how many token orbs fit in the bucket)");
+        if (s.mode && !["spend", "borrow"].includes(s.mode)) err(`${w}.mode`, 'must be "spend" (tokens refill from a tap) or "borrow" (tokens come back after use)');
+        text(`${w}.unit`, s.unit, 12, { required: false });
+        text(`${w}.in`, s.in, 16, { required: false });
+        text(`${w}.out`, s.out, 10, { required: false });
+        text(`${w}.reject`, s.reject, 18, { required: false });
+        text(`${w}.refill`, s.refill, 24, { required: false });
+        if (!C.bucket) warn(w, 'add cues.bucket so the bucket appears when it is named');
+        if (!C.burst) warn(w, "add cues.burst: the word where traffic spikes and the bucket runs dry");
+        break;
+      case "traffic": {
+        if (s.mode && !["balance", "filter", "queue", "fanout"].includes(s.mode)) err(`${w}.mode`, 'must be "balance", "filter", "queue" or "fanout"');
+        if (!s.source || !str(s.source.label)) err(`${w}.source.label`, "is required");
+        else text(`${w}.source.label`, s.source.label, 16);
+        if (!s.middle || !str(s.middle.label)) err(`${w}.middle.label`, "is required");
+        else text(`${w}.middle.label`, s.middle.label, 18);
+        const maxT = s.mode === "filter" ? 1 : 3;
+        if (arr(`${w}.targets`, s.targets, 1, maxT)) {
+          const lim = s.targets.length === 1 ? 18 : s.targets.length === 2 ? 14 : 11;
+          s.targets.forEach((x, j) => text(`${w}.targets[${j}].label`, x?.label, lim));
+        }
+        text(`${w}.reject`, s.reject, 20, { required: false });
+        if (s.mode === "filter" && !s.reject) warn(w, 'filter mode drops orbs in red; add "reject" to say what happens to them ("429", "blocked")');
+        cueOk(`${w}.source.cue`, s.source?.cue);
+        cueOk(`${w}.middle.cue`, s.middle?.cue);
+        cueItems(s.targets, "targets");
+        if (s.mode === "filter" && (C.down || C.up)) warn(w, 'cues.down and cues.up do nothing in "filter" mode');
+        if (C.up && !C.down) warn(w, "cues.up needs a cues.down before it");
+        break;
+      }
+      case "screen": {
+        const phone = s.device === "phone";
+        if (s.device && !["browser", "phone"].includes(s.device)) err(`${w}.device`, 'must be "browser" or "phone"');
+        text(`${w}.app`, s.app, phone ? 18 : 28);
+        if (arr(`${w}.rows`, s.rows, 1, s.status && !phone ? 4 : 5))
+          s.rows.forEach((r, j) => {
+            text(`${w}.rows[${j}].text`, r?.text, phone ? 20 : 34);
+            if (r?.tone && !["normal", "good", "bad", "accent"].includes(r.tone)) err(`${w}.rows[${j}].tone`, 'must be "normal", "good", "bad" or "accent"');
+          });
+        text(`${w}.status`, s.status, 26, { required: false });
+        if (s.statusTone && !["good", "bad"].includes(s.statusTone)) err(`${w}.statusTone`, 'must be "good" or "bad"');
+        text(`${w}.note`, s.note, 36, { required: false });
+        if (s.noteTone && !["good", "bad"].includes(s.noteTone)) err(`${w}.noteTone`, 'must be "good" (blue) or "bad" (red, the default)');
+        cueItems(s.rows, "rows");
+        break;
+      }
+      case "analogy":
+        text(`${w}.left`, s.left, 20, { required: false });
+        text(`${w}.right`, s.right, 20, { required: false });
+        if (arr(`${w}.pairs`, s.pairs, 2, 3))
+          s.pairs.forEach((p, j) => {
+            for (const side of ["from", "to"]) {
+              if (!p || !p[side]) {
+                err(`${w}.pairs[${j}].${side}`, 'is required: { "icon": "ship", "label": "Cargo ship", "cue": "ship" }');
+                continue;
+              }
+              if (!str(p[side].icon)) err(`${w}.pairs[${j}].${side}.icon`, "is required; the analogy scene is pictures");
+              text(`${w}.pairs[${j}].${side}.label`, p[side].label, 18);
+              cueOk(`${w}.pairs[${j}].${side}.cue`, p[side].cue);
+            }
+          });
+        text(`${w}.note`, s.note, 60, { required: false });
+        if (s.note && Array.isArray(s.pairs) && s.pairs.length > 2) err(`${w}.note`, "there is only room for a note with 2 pairs");
+        break;
+      case "uses":
+        if (arr(`${w}.items`, s.items, 2, 4))
+          s.items.forEach((x, j) => {
+            text(`${w}.items[${j}].name`, x?.name, 20);
+            text(`${w}.items[${j}].use`, x?.use, 36);
+          });
+        cueItems(s.items, "items");
+        break;
+      case "meter":
+        text(`${w}.label`, s.label, 40);
+        if (typeof s.to !== "number") err(`${w}.to`, "must be a number (where the counter ends)");
+        if (s.from !== undefined && typeof s.from !== "number") err(`${w}.from`, "must be a number");
+        if (s.limit !== undefined && typeof s.limit !== "number") err(`${w}.limit`, "must be a number");
+        text(`${w}.unit`, s.unit, 6, { required: false });
+        text(`${w}.limitLabel`, s.limitLabel, 18, { required: false });
+        text(`${w}.note`, s.note, 60, { required: false });
+        if (typeof s.to === "number" && (Math.round(s.to).toLocaleString("en-US") + (s.unit || "")).length > 9) err(`${w}.to`, "the number and unit are too long to show; use a smaller unit (2.4 with unit \"k\")");
+        break;
+    }
+
+    // Pictures: every icon must exist, and most scenes should show things rather than only words.
+    const icons = iconsIn(s, w);
+    for (const [where, name] of icons) {
+      if (!str(name)) err(where, "must be an icon name");
+      else if (!ICONS.includes(name)) err(where, `unknown icon "${name}". Closest: ${near(name).join(", ")}. All icons: references/icons.jpg`);
+    }
+    const NEEDS_PICTURE = ["hook", "define", "stat", "list", "compare", "uses", "flow", "cluster", "cycle", "traffic", "meter"];
+    if (NEEDS_PICTURE.includes(s.type) && icons.length === 0)
+      warn(w, ["flow", "cluster", "cycle", "traffic"].includes(s.type)
+        ? "the boxes show only names. Give the nodes an icon (laptop, server, database, user...) so the viewer sees the things"
+        : "this scene is only words on the board. Add an icon (references/scenes.md, Icons) so the viewer has a picture to look at");
+    if (s.type === "define" && s.analogy && !s.analogyIcon) warn(`${w}.analogyIcon`, "draw the analogy: add analogyIcon (ship, guard, bike, ticket...) next to the sticky, or follow with an analogy scene");
+  });
+  if (Array.isArray(doc.terms)) {
+    const allSpoken = scenes.map((x) => words(x.narration).map(norm));
+    doc.terms.forEach((t, j) => {
+      if (!t || !str(t.term) || !str(t.plain)) return err(`terms[${j}]`, 'needs "term" and "plain"');
+      // "dependency" also matches "dependencies", "replica" matches "replicas".
+      const stem = (p) => (p.length > 4 && p.endsWith("ies") ? p.slice(0, -3) : p.length > 4 && p.endsWith("y") ? p.slice(0, -1) : p.length > 3 && p.endsWith("s") ? p.slice(0, -1) : p);
+      const parts = t.term.split(/\s+/).map(norm).filter(Boolean).map(stem);
+      const first = allSpoken.findIndex((sp) => sp.some((_, k) => parts.every((p, q) => sp[k + q] && sp[k + q].startsWith(p))));
+      if (first < 0) warn(`terms[${j}]`, `"${t.term}" is never said in the narration; drop it from terms or explain it`);
+    });
+  }
+  const secs = spokenTotal / 3.0; // about 3 spoken words a second on rendered reels, scene gaps included
+  if (total > 380) err("narration", `${total} words in total (about ${Math.round(secs)} s). Cut it to 250 to 320 words`);
+  else if (total > 330 || total < 200 || secs > 112) warn("narration", `${total} words in total (about ${Math.round(secs)} s spoken); aim for 250 to 320 words, 85 to 110 seconds`);
+  if (!scenes.some((x) => x.type === "screen")) warn("scenes", "no screen scene. Show the idea happening in a real product the viewer knows (references/writing.md, the arc steps 2 and 8)");
+  if (!scenes.some((x) => x.type === "uses")) warn("scenes", "no uses scene. Before the takeaway, show 2 to 4 real products that use this and what for");
+  if (scenes.filter((x) => x.type === "code").length > 1) warn("scenes", "more than one code scene; code is text on the board, so keep at most one and make the rest pictures");
+  const last = scenes[scenes.length - 1];
+  if (last?.type === "takeaway" && !last.recap) warn(`scenes[${scenes.length - 1}] (takeaway)`, 'add "recap": 2 to 4 icons that replay the story (problem, idea, result), so the ending is a picture too');
+  const moving = scenes.filter((x) => ["bucket", "traffic", "meter"].includes(x.type)).length;
+  if (moving === 0) warn("scenes", "no animated scene (bucket, traffic or meter). Use at least one where the idea has moving parts; it is what makes the reel feel alive");
+  console.log(`narration: ${total} words, about ${Math.round(secs)} seconds`);
+}
+
+warns.forEach((w) => console.log(`WARN  ${w}`));
+errors.forEach((e) => console.log(`ERROR ${e}`));
+if (errors.length) {
+  console.log(`\n${errors.length} error(s). Fix them in the script and run again.`);
+  process.exit(1);
+}
+console.log("OK script is valid");
