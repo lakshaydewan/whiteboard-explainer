@@ -327,7 +327,7 @@ export const Compare: React.FC = () => {
         <DrawPath d="M540 20 Q 534 300 542 600" at={tL} dur={14} width={4} color={colors.grid} />
       </Canvas>
       {col(s.left, 70, tL, 1)}
-      {col(s.right, 590, tR, 2)}
+      {col(s.right, 560, tR, 2)}
       {s.verdict ? (
         <div style={{ position: "absolute", left: 90, width: 900, top: iconic ? 712 : 650, textAlign: "center" }}>
           <FadeIn at={tV} style={{ fontFamily: fonts.display, fontWeight: 700, fontSize: fitSize(s.verdict, 1700, 50, 38, 0.5), lineHeight: 1.3, color: colors.ink, textWrap: "balance" }}>

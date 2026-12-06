@@ -160,7 +160,7 @@ The closing answer. `line` is the sentence, `key` is the phrase that gets highli
 }
 ```
 
-`line` up to 120 chars, `key` up to 50, together up to 160. `checks` 1 to 3, up to 20 chars each when there is a `cta` (34 without). `cta` up to 30 chars. Cue keys: `line`, `key`, `cta`. Each check has its own `cue`; checks sum up the scene, so their cue may be any word in the narration, in any order. Optional `recap`: 2 to 4 `{ "icon", "label", "cue" }` (labels up to 16 chars, 12 with 4) drawn as a row of pictures joined by arrows under the line: the reel's story in pictures, such as bot floods, token bucket, site stays up. With a recap there is room for 2 checks. A check is a blue tick by default; give the trade-off `"tone": "bad"` to draw a red cross instead (`{ "text": "overkill for tiny apps", "tone": "bad", "cue": "overkill" }`).
+`line` up to 120 chars, `key` up to 50, together up to 160. `checks` 1 to 3, up to 20 chars each when there is a `cta` (34 without). `cta` up to 30 chars. Cue keys: `line`, `key`, `cta`. Each check has its own `cue`; checks sum up the scene, so their cue may be any word in the narration, in any order. Optional `recap`: 2 to 4 `{ "icon", "label", "cue" }` (labels up to 16 chars, 12 with 4) drawn as a row of pictures joined by arrows under the line (add `"tone": "bad"` to the problem step to draw it red and crossed out): the reel's story in pictures, such as bot floods, token bucket, site stays up. With a recap there is room for 2 checks. A check is a blue tick by default; give the trade-off `"tone": "bad"` to draw a red cross instead (`{ "text": "overkill for tiny apps", "tone": "bad", "cue": "overkill" }`).
 
 ---
 
@@ -248,7 +248,7 @@ Each side may have an `icon`, drawn big above its title in the side's colour (`c
 
 ## code
 
-A short snippet on a white card, typed in line by line, with chosen lines highlighted when mentioned and a red note under it.
+A short snippet on a white card, typed in line by line, with chosen lines highlighted when mentioned and a blue handwritten note under it.
 
 ```json
 {
@@ -328,7 +328,7 @@ Orbs stream from a source at the top, through a middle box, down to 1 to 3 targe
 
 `source`, `middle` and each target take an `icon` (`users` for the source, `funnel` or `balance` for the middle, `server` or `database` for targets). The source icon sits left of its ellipse, the others inside their boxes; the middle icon is skipped in `queue` mode, where the pill is the picture. A target that goes `down` turns red.
 
-`source.label` up to 16 chars, `middle.label` up to 18. `targets` 1 to 3 (exactly 1 in `filter` mode), labels up to 18 / 14 / 11 chars for 1 / 2 / 3 targets. `reject` up to 20. Cue order: `source.cue`, `middle.cue`, each target's `cue`, then `cues.start` (orbs start; default: once the boxes are drawn) and `cues.burst` (traffic spikes: denser orbs, and drops in `filter` mode). Orbs only go to targets already on the board, so name every target in the first half of the narration; a target without a cue is drawn at an even spread, which can be before the source. The validator warns when a target is named in the last 30%.
+`source.label` up to 16 chars, `middle.label` up to 18. `targets` 1 to 3 (exactly 1 in `filter` mode), labels up to 18 / 14 / 11 chars for 1 / 2 / 3 targets. `reject` up to 20. Cue order: `source.cue`, `middle.cue`, each target's `cue`, then `cues.start` (orbs start; default: once the boxes are drawn) and `cues.burst` (traffic spikes: denser orbs, and drops in `filter` mode). Timing rule for every animated scene: say each motion cue (`start`, `burst`, `down`) and name each traffic target in the first 60% of the narration, so the motion has time to play. Orbs only go to targets already on the board. A target without a cue is drawn at an even spread, which can be before the source. The validator warns past 60%.
 
 ## meter
 
@@ -414,7 +414,7 @@ The analogy, drawn. Two or three rows: the everyday thing on the left, the tech 
 }
 ```
 
-`pairs` 2 or 3; each side needs an `icon` and a `label` up to 18 chars. `left` and `right` are optional column headings up to 20 chars. `note` up to 60 chars on a sticky, only with 2 pairs. Cue order: the first pair's `from` then `to`, then the next pair, then `note`. Write the narration so each everyday thing is said just before its tech match ("Think of a bouncer. He's your rate limiter."). More examples: Docker is a shipping container (`ship` to `server`, `container` to `container`, `truck` to `laptop`); Kafka is a group chat (`message` to `book`, `users` to `server`); a connection pool is a bike rental stand (`bike` to `plug`, `users` to `server`).
+`pairs` 2 or 3; each side needs an `icon` and a `label` up to 18 chars. `left` and `right` are optional column headings up to 20 chars. `note` up to 60 chars on a sticky, only with 2 pairs. Cue order: the first pair's `from` then `to`, then the next pair, then `note`. Write the narration so each everyday thing is said just before its tech match ("Think of a bouncer. He's your rate limiter."). More examples: Docker is a shipping container (`ship` to `server`, `box` to `container`, `truck` to `laptop`; the two sides of a pair are always different icons); Kafka is a group chat (`message` to `book`, `users` to `server`); a connection pool is a bike rental stand (`bike` to `plug`, `users` to `server`).
 
 ---
 

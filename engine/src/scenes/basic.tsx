@@ -259,7 +259,7 @@ export const List: React.FC = () => {
 // for the trade-off) and an optional call to action.
 export const Takeaway: React.FC = () => {
   const { scene } = useScene();
-  const s = scene as unknown as { line: string; key: string; checks?: unknown; cta?: string; recap?: { icon: string; label?: string; cue?: string }[] };
+  const s = scene as unknown as { line: string; key: string; checks?: unknown; cta?: string; recap?: { icon: string; label?: string; cue?: string; tone?: "bad" }[] };
   const cues = cuesOf(scene);
   const checks = asItems(s.checks);
   const recap = (s.recap ?? []).slice(0, 4);
@@ -310,7 +310,7 @@ export const Takeaway: React.FC = () => {
       {/* recap: the reel's story in 2 to 4 pictures, joined by arrows */}
       {recap.map((r, i) => (
         <React.Fragment key={i}>
-          <Icon name={r.icon} x={rx(i)} y={RY} size={RS} at={tRecap[i]} tone={i === recap.length - 1 ? "blue" : "ink"} />
+          <Icon name={r.icon} x={rx(i)} y={RY} size={RS} at={tRecap[i]} tone={r.tone === "bad" ? "red" : i === recap.length - 1 ? "blue" : "ink"} crossAt={r.tone === "bad" ? tRecap[i] + 10 : undefined} />
           {r.label ? (
             <div style={{ position: "absolute", left: rx(i) - 50, top: RY + RS + 6, width: RS + 100, textAlign: "center" }}>
               <WriteOn at={tRecap[i] + 6} style={{ fontFamily: fonts.hand, fontWeight: 700, fontSize: 36, lineHeight: 1.05, color: colors.dim }}>

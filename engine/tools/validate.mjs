@@ -127,7 +127,7 @@ if (arr("scenes", scenes, 5, 16)) {
       if (s.type === "traffic")
         (s.targets || []).forEach((x, j) => {
           const at = cuePos(x?.cue);
-          if (at >= 0 && at / spoken.length > 0.7) warn(`${w}.targets[${j}].cue`, `"${x.cue}" comes ${Math.round((at / spoken.length) * 100)}% of the way through the narration, so orbs reach this target only at the very end. Name it earlier, unless it is a deliberate last-moment reveal`);
+          if (at >= 0 && at / spoken.length > 0.6) warn(`${w}.targets[${j}].cue`, `"${x.cue}" comes ${Math.round((at / spoken.length) * 100)}% of the way through the narration, so its orbs only play in the last part of the scene. Name every target in the first 60%`);
         });
     }
     const cueItems = (list, key) => (list || []).forEach((x, j) => x && typeof x === "object" && cueOk(`${w}.${key}[${j}].cue`, x.cue));
@@ -197,6 +197,7 @@ if (arr("scenes", scenes, 5, 16)) {
           s.recap.forEach((x, j) => {
             if (!x || !str(x.icon)) err(`${w}.recap[${j}].icon`, "is required");
             text(`${w}.recap[${j}].label`, x?.label, s.recap.length === 4 ? 12 : 16, { required: false });
+            if (x && x.tone !== undefined && x.tone !== "bad") err(`${w}.recap[${j}].tone`, 'must be "bad" (red, crossed out) or left out');
           });
           cueItems(s.recap, "recap");
           if (Array.isArray(s.checks) && s.checks.length > 2) err(`${w}.checks`, "with a recap there is room for 2 checks at most");
@@ -357,6 +358,7 @@ if (arr("scenes", scenes, 5, 16)) {
       warn(w, ["flow", "cluster", "cycle", "traffic"].includes(s.type)
         ? "the boxes show only names. Give the nodes an icon (laptop, server, database, user...) so the viewer sees the things"
         : "this scene is only words on the board. Add an icon (references/scenes.md, Icons) so the viewer has a picture to look at");
+    if (s.type === "analogy" && Array.isArray(s.pairs)) s.pairs.forEach((p, j) => { if (p?.from?.icon && p.from.icon === p?.to?.icon) warn(`${w}.pairs[${j}]`, `both sides use the "${p.from.icon}" icon, so the pair shows nothing; pick a different everyday icon (box, ship, truck)`); });
     if (s.type === "define" && s.analogy && !s.analogyIcon) warn(`${w}.analogyIcon`, "draw the analogy: add analogyIcon (ship, guard, bike, ticket...) next to the sticky, or follow with an analogy scene");
   });
   if (Array.isArray(doc.terms)) {

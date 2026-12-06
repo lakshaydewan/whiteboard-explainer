@@ -68,7 +68,7 @@ It takes 2 to 5 minutes, so run it with a long command timeout (or in the backgr
 
 - If validation prints `ERROR` lines, fix the script and run it again. The limits are not arbitrary: each one is the space that scene's layout actually has, so a script that passes renders without overflow.
 - Treat validation `WARN` lines as things to fix, not notes. They flag long scenes, a long hook, a missing glossary, a glossary term the narration never says, a scene with no picture (no icons), more than one `code` scene, and a reel with no animated scene, no `screen` or no `uses`.
-- Then open `contact.jpg` and `motion.jpg` with the Read tool and check them against the list in "Reviewing the storyboard" below. Fix and rebuild until it is clean. Re-running is cheap: unchanged scenes reuse their audio.
+- Then open `contact.jpg` and `motion.jpg` with the Read tool and check them against the list in "Reviewing the storyboard" below. Fix and rebuild until it is clean. Re-running is cheap: unchanged scenes reuse their audio, so a rebuild after small edits takes about 20 seconds (most of the first build is generating the voice). Do as many review passes as the storyboard needs.
 
 ### 5. Render
 
