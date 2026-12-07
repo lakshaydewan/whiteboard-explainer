@@ -2,7 +2,7 @@
 # Validate, voice and preview one video. Run from anywhere.
 # Usage: bash tools/build.sh <slug>
 # Writes out/<slug>/preview/contact.jpg: one frame per scene, fully drawn, for review.
-# Writes out/<slug>/preview/motion.jpg: each animated scene (bucket, traffic, meter) at 30, 55
+# Writes out/<slug>/preview/motion.jpg: each animated scene (bucket, traffic, meter, array) at 30, 55
 # and 80% of its length, one row per scene, so the movement can be checked without rendering.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

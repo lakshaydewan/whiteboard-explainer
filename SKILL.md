@@ -47,7 +47,7 @@ Read `references/writing.md` before writing anything. The bar is teaching qualit
 6. **The analogy.** One everyday comparison, mapped precisely: two or three pairs (the everyday thing and the tech thing it stands for), so it can be drawn as an `analogy` scene.
 7. **The catch and the trade-off.** The naive fix that falls short, the common wrong answer, or the interviewer's follow-up question. Also decide the trade-off: what the idea costs, or when you wouldn't use it. It goes in the takeaway.
 8. **Where it's used.** Two to four real products and what each uses the idea for, with a true, specific fact.
-9. **The beats.** 11 to 14 scenes following the arc in writing.md, about 250 to 320 words, so the reel lands at 85 to 110 seconds. Choose each scene's type from `references/scenes.md` (sixteen types). Animate the mechanism with `traffic`, `bucket` and `meter`; show the scenario with `screen`; draw the analogy with `analogy`; show applications with `uses`.
+9. **The beats.** 11 to 14 scenes following the arc in writing.md, about 250 to 320 words, so the reel lands at 85 to 110 seconds. Choose each scene's type from `references/scenes.md` (seventeen types). Animate the mechanism with `traffic`, `bucket` and `meter`, and walk an algorithm through its data with `array`; show the scenario with `screen`; draw the analogy with `analogy`; show applications with `uses`.
 10. **The pictures.** Every scene draws real things, not only words. For each thing the reel talks about (a server, a user, an image, a message), pick an icon from the set in `references/scenes.md` and use the same icon every time it appears. Look at `references/icons.jpg` once to see what they look like. Use `code` at most once.
 
 Get facts right. Check every number, date and product claim with web search when it is available. If you can't verify a detail, say it more generally rather than guess. A wrong fact in an explainer costs more trust than a vague one.
@@ -57,6 +57,12 @@ Get facts right. Check every number, date and product claim with web search when
 Create `~/whiteboard-studio/videos/<slug>/script.json`. The slug is short, lowercase, with dashes (`kubernetes`, `cap-theorem`). If `videos/<slug>/` already exists, it is an earlier video on the same topic: reuse it only when the person asks to redo or tweak that video, otherwise pick a new slug (`kubernetes-2`) so nothing gets overwritten. The format is in `references/scenes.md`, and `examples/rate-limiting.json` in this skill is a complete, working example that mixes the animated types with the static ones. Read it once before writing your first script.
 
 The narration is what the voice says and what the captions show. Each element on screen can name a `cue` word from that scene's narration; the element is drawn the moment the voice says that word. This is what makes the video feel edited rather than a slideshow, so give every important element a cue.
+
+To check the script on its own while writing it (takes a second, makes no audio), pass the full path of the script file:
+
+```bash
+node ~/whiteboard-studio/tools/validate.mjs ~/whiteboard-studio/videos/<slug>/script.json
+```
 
 ### 4. Build and check the storyboard
 

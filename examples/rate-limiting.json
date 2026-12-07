@@ -61,7 +61,7 @@
       "title": "Noon, Diwali sale",
       "device": "phone",
       "app": "ShopKart",
-      "narration": "Say it's a Diwali sale on a shopping app. At noon, one person runs a bot, a small program that taps Buy Now five hundred times a second.",
+      "narration": "Say it's a Diwali sale on an app. At noon, one person runs a bot, a small program that taps Buy Now five hundred times a second.",
       "rows": [
         {
           "text": "Diwali sale is live",
@@ -148,7 +148,7 @@
     {
       "type": "analogy",
       "title": "Like a bouncer",
-      "narration": "Think of a bouncer at a club door. He's your rate limiter. Guests are your requests. The club is your server, and it never gets too packed.",
+      "narration": "Think of a bouncer at a club door. He's your rate limiter. Guests are your requests. The club is your server, and it never gets packed.",
       "left": "At a club",
       "right": "On ShopKart",
       "pairs": [
@@ -194,7 +194,7 @@
       "type": "traffic",
       "title": "Where it sits",
       "mode": "filter",
-      "narration": "Each shopper's request now passes a limiter before the API. When the bot floods it, extras bounce back with a 429. Normal taps still go through.",
+      "narration": "Each shopper's request passes a limiter before the API. When a bot floods it, extras bounce with a 429. Taps still go through.",
       "source": {
         "label": "Shoppers",
         "cue": "shopper",
@@ -238,7 +238,7 @@
     {
       "type": "stat",
       "title": "Humans never notice",
-      "narration": "A typical bucket holds ten tokens and refills one a second. Shoppers never notice. The bot hits the wall.",
+      "narration": "A bucket often holds ten tokens and refills one a second. Shoppers never notice. Bots hit the wall.",
       "value": "10",
       "label": "tokens, refilling 1 per second",
       "note": "Humans never notice. Bots hit the wall.",

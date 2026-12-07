@@ -202,23 +202,25 @@ export const List: React.FC = () => {
   const style = s.style ?? "check";
   const c = useCuer(items.length);
   const ts = items.map((it) => c.at(it.cue));
-  const slot = Math.min(170, 800 / items.length);
-  const size = items.some((i) => i.text.length > 26) ? 44 : 50;
+  // Few items get taller rows, bigger text and bigger pictures, and the block is centred on the stage.
+  const slot = Math.min(items.length <= 3 ? 230 : 170, 800 / items.length);
+  const size = items.some((i) => i.text.length > 26) ? 44 : items.length <= 3 ? 58 : 50;
+  const y0 = 10 + Math.max(0, (800 - items.length * slot) / 2);
   // With icons, each row leads with its picture instead of a checkbox; crossed rows get a red cross over it.
   const iconic = items.some((i) => i.icon);
-  const IS = Math.min(120, slot - 26);
+  const IS = Math.min(items.length <= 3 ? 170 : 120, slot - 30);
   const textX = iconic ? 90 + IS + 34 : 200;
   return (
     <>
       {iconic
         ? items.map((it, i) => (
-            <Icon key={i} name={it.icon ?? "checklist"} x={90} y={20 + i * slot + (slot - IS) / 2} size={IS} at={ts[i]} crossAt={style === "cross" ? ts[i] + 10 : undefined} />
+            <Icon key={i} name={it.icon ?? "checklist"} x={90} y={y0 + i * slot + (slot - IS) / 2} size={IS} at={ts[i]} crossAt={style === "cross" ? ts[i] + 10 : undefined} />
           ))
         : null}
       <Canvas>
         {items.map((_, i) => {
           if (iconic) return null;
-          const y = 20 + i * slot + (slot - 60) / 2;
+          const y = y0 + i * slot + (slot - 60) / 2;
           if (style === "number")
             return (
               <g key={i}>
@@ -234,7 +236,7 @@ export const List: React.FC = () => {
         })}
       </Canvas>
       {items.map((it, i) => {
-        const y = 20 + i * slot;
+        const y = y0 + i * slot;
         return (
           <React.Fragment key={i}>
             {style === "number" && !iconic ? (

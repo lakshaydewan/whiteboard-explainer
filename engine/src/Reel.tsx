@@ -1,4 +1,4 @@
-import { Bucket, Meter, Traffic } from "./scenes/motion";
+import { ArrayScan, Bucket, Meter, Traffic } from "./scenes/motion";
 import { Analogy, Screen, Uses } from "./scenes/examples";
 import React from "react";
 import { AbsoluteFill, interpolate, Sequence, staticFile, useVideoConfig } from "remotion";
@@ -29,6 +29,7 @@ export const SCENES: Record<string, React.FC> = {
   screen: Screen,
   analogy: Analogy,
   uses: Uses,
+  array: ArrayScan,
 };
 
 // Full reel: scenes slide across the board like a camera panning to the next

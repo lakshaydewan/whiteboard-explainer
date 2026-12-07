@@ -5,7 +5,7 @@
 - Fields every scene has
 - hook, define, stat, list, takeaway
 - flow, cluster, cycle, compare, code
-- Animated: bucket, traffic, meter
+- Animated: bucket, traffic, meter, array
 - Real world: screen, uses, analogy
 - Icons
 - Limits at a glance
@@ -53,7 +53,7 @@ Elements draw in the order their cue keys are listed for each type below, and ea
 
 | Field | Limit | Notes |
 |---|---|---|
-| type | one of the sixteen below | |
+| type | one of the seventeen below | |
 | title | 3 to 34 chars, aim for 26 or fewer | headline at the top |
 | narration | 6 to 55 words | spoken and captioned; no dashes, brackets or markdown |
 | cues | object | for single elements: `{ "big": "word" }`. Array items carry their own `cue` |
@@ -326,9 +326,16 @@ Orbs stream from a source at the top, through a middle box, down to 1 to 3 targe
 }
 ```
 
+Patterns that are easy to miss:
+
+- **The link breaks, not the box.** Add `"downAs": "cut"` with `cues.down`: instead of a cross on the first target, the line to it turns red and snaps with a zigzag, and orbs go to the other targets. Use it for network partitions (CAP theorem, split brain), a cut cable, a lost connection to one region. The box itself stays ink, because nothing is wrong with it.
+- **Everything gets refused.** Balance mode with one target and `cues.down` (no `up`): from the `down` word on, every orb turns red and falls away. Use it for an outage, a dead database, a DNS server that does not answer.
+- **Look up, then answer** (DNS, a cache hit, a database index): traffic has no return trip. Show the lookup as `balance` with the middle as the thing that knows (`"middle": { "label": "DNS resolver", "icon": "contacts" }`) and the answer in the narration and a following `stat` or `screen` scene ("93.184.216.34", "found in 1 ms"). For hit against miss, use `filter`: hits go through to the target, misses drop to the side with `"reject": "miss: ask the DB"`.
+- **Down needs the target first.** Say the first target's cue before the `down` word, or the cross is drawn on an empty spot. The validator warns.
+
 `source`, `middle` and each target take an `icon` (`users` for the source, `funnel` or `balance` for the middle, `server` or `database` for targets). The source icon sits left of its ellipse, the others inside their boxes; the middle icon is skipped in `queue` mode, where the pill is the picture. A target that goes `down` turns red.
 
-`source.label` up to 16 chars, `middle.label` up to 18. `targets` 1 to 3 (exactly 1 in `filter` mode), labels up to 18 / 14 / 11 chars for 1 / 2 / 3 targets. `reject` up to 20. Cue order: `source.cue`, `middle.cue`, each target's `cue`, then `cues.start` (orbs start; default: once the boxes are drawn) and `cues.burst` (traffic spikes: denser orbs, and drops in `filter` mode). Timing rule for every animated scene: say each motion cue (`start`, `burst`, `down`) and name each traffic target in the first 60% of the narration, so the motion has time to play. Orbs only go to targets already on the board. A target without a cue is drawn at an even spread, which can be before the source. The validator warns past 60%.
+`source.label` up to 16 chars, `middle.label` up to 18. `targets` 1 to 3 (exactly 1 in `filter` mode), labels up to 18 / 14 / 11 chars for 1 / 2 / 3 targets. `reject` up to 20. `downAs` is `"cross"` (default) or `"cut"`. Cue order: `source.cue`, `middle.cue`, each target's `cue`, then `cues.start` (orbs start; default: once the boxes are drawn) and `cues.burst` (traffic spikes: denser orbs, and drops in `filter` mode). Timing rule for every animated scene: say each motion cue (`start`, `burst`, `down`) and name each traffic target in the first 60% of the narration, so the motion has time to play. Orbs only go to targets already on the board. A target without a cue is drawn at an even spread, which can be before the source. The validator warns past 60%.
 
 ## meter
 
@@ -350,7 +357,33 @@ A big number counts up while a sketched bar fills. With a `limit`, a red line ma
 
 Optional `icon`: what is being loaded (a `server`, a `database`, a `coin` for cost). It turns red when the count passes the limit.
 
+Without a `limit` the bar ends full. The counter shows as many decimals as the most precise of `from`, `to` and `limit`, so `"from": 0.4, "to": 2.5, "unit": "s"` counts 0.4s, 1.6s, 2.5s.
+
 `label` up to 40 chars. `to` (required) and `from` (default 0) are numbers; the count runs from `start` for about 1.5 to 2.5 seconds. `unit` up to 6 chars ("%", "ms", "k", " GB"); the number plus unit must fit in 9 characters, so write 2,400,000 as `"to": 2.4, "unit": "M"`. `limit` is a number, `limitLabel` up to 18 chars (default "limit N"). `note` up to 60 chars on a sticky. Cue keys: `start`, `limit`, `note`.
+
+## array
+
+A row of up to 10 cells that an algorithm walks through. Each step, on its cue, moves the blue bracket over the cells still in play (the rest go grey), points an arrow at one or two cells and writes one short line under the row. Use it for binary search, two pointers, sliding windows, a linear scan, a hash table's buckets: any idea that is "which cells do we still look at".
+
+```json
+{
+  "type": "array",
+  "title": "Halve it every time",
+  "label": "Find 23",
+  "icon": "search",
+  "values": [2, 5, 8, 12, 16, 23, 38, 56, 72, 91],
+  "steps": [
+    { "from": 0, "to": 9, "mark": 4, "markLabel": "middle", "say": "16 is too small", "cue": "middle" },
+    { "from": 5, "to": 9, "mark": 7, "markLabel": "middle", "say": "56 is too big", "cue": "big" },
+    { "from": 5, "to": 6, "mark": 5, "tone": "found", "say": "found it in 3 checks", "cue": "found" }
+  ],
+  "note": "Each check throws away half",
+  "narration": "Look at the middle first. Sixteen is too small, so the left half is gone. Fifty six is too big. Then twenty three, found in three checks.",
+  "cues": { "array": "Look", "note": "three" }
+}
+```
+
+`values` 3 to 10 numbers or strings, up to 4 chars each (3 with more than 8 cells). `steps` 1 to 6, each with `from` and `to` (cell indexes, 0-based, of the range still in play; leave them out to keep the last range), `mark` (one index, or two like `[0, 9]` for two pointers), `markLabel` up to 12 chars under the arrow (two pointers: `"left/right"`), `say` up to 34 chars, `tone` `"found"` (the cell fills blue) or `"miss"` (red cross) and a `cue`. `label` up to 26 chars at the top with an optional `icon`. `note` up to 60 chars on a sticky. Cue keys: `array`, each step's `cue`, `note`. Spread the steps over the narration: one step every sentence or so, so each move gets a second on screen.
 
 ## screen
 
@@ -424,16 +457,17 @@ Every `icon` field takes one of these names. `references/icons.jpg` shows them a
 
 | Group | Icons |
 |---|---|
-| People | `user`, `users`, `guard`, `chef`, `brain` |
+| People | `user`, `users`, `guard`, `chef`, `brain`, `contacts` |
 | Devices | `laptop`, `phone`, `desktop`, `server`, `database`, `cpu`, `robot`, `headphones`, `gamepad` |
 | Software | `browser`, `file`, `copy`, `folder`, `code`, `terminal`, `layers`, `checklist`, `book`, `bookmark`, `queue` |
 | Containers and transport | `container`, `box`, `ship`, `crane`, `truck`, `car`, `bike`, `cart`, `tap`, `bucket` |
 | Places | `store`, `warehouse`, `bank`, `house`, `door`, `cloud`, `globe`, `pin`, `network`, `wifi` |
 | Security and money | `lock`, `key`, `shield`, `idcard`, `card`, `coin`, `ticket` |
 | Messages and states | `mail`, `message`, `megaphone`, `bell`, `clock`, `hourglass`, `calendar`, `chart`, `bolt`, `fire`, `warning`, `bug`, `bulb`, `search`, `star`, `heart`, `signal`, `video`, `photo` |
-| Tools and actions | `gear`, `wheel`, `plug`, `balance`, `funnel`, `trash`, `upload`, `download`, `sync`, `rocket`, `food` |
+| Tools and actions | `gear`, `wheel`, `plug`, `balance`, `funnel`, `trash`, `upload`, `download`, `sync`, `rocket`, `food`, `scissors`, `split`, `tag`, `dice` |
+| Shapes | `tree` (a data tree: root and children), `ring` (nodes on a circle: a hash ring, a round robin) |
 
-Pick the icon a beginner would draw for the thing: a request is a `mail` or `phone` tap, a cache is a `bolt`, a log is a `book`, an offset is a `bookmark`, a load balancer is a `balance`, a queue is a `queue`, an image is `layers`, a registry is a `warehouse`, a replica is a `copy`, a pod is a `box`, a broadcast is a `megaphone`, AI is a `brain`, a crash is `fire`, a slow thing is an `hourglass`. A server that died is `server` with `"tone": "bad"` on a node or `"iconTone": "bad"` on a hook. Icons are generic drawings: never try to draw a company logo, and name the product in the label instead.
+Pick the icon a beginner would draw for the thing: a request is a `mail` or `phone` tap, a cache is a `bolt`, a log is a `book`, an offset is a `bookmark`, a load balancer is a `balance`, a queue is a `queue`, an image is `layers`, a registry is a `warehouse`, a replica is a `copy`, a pod is a `box`, a broadcast is a `megaphone`, AI is a `brain`, a crash is `fire`, a slow thing is an `hourglass`, a lookup or address book (DNS) is `contacts`, an address, label or key is a `tag`, a hierarchy or index is a `tree`, sharding or splitting is `split`, cutting or pruning is `scissors`, randomness or sampling is `dice`, a hash ring is `ring`. A server that died is `server` with `"tone": "bad"` on a node or `"iconTone": "bad"` on a hook. Icons are generic drawings: never try to draw a company logo, and name the product in the label instead.
 
 | Scene | Icon fields |
 |---|---|
@@ -449,6 +483,7 @@ Pick the icon a beginner would draw for the thing: a request is a `mail` or `pho
 | screen | `rows[].icon` |
 | uses | `items[].icon` |
 | analogy | `pairs[].from.icon`, `pairs[].to.icon` (required) |
+| array | `icon` (next to the label) |
 
 ---
 
@@ -472,5 +507,6 @@ Pick the icon a beginner would draw for the thing: a request is a `mail` or `pho
 | screen | app 28 (phone 18), 1 to 5 rows x 34 (phone 20), status 26, note 36 |
 | uses | 2 to 4 items, name 20, use 36 |
 | analogy | 2 to 3 pairs, label 18, left/right 20, note 60 (2 pairs only) |
+| array | 3 to 10 values x 4 (3 above 8 cells), 1 to 6 steps, say 34, markLabel 12, label 26, note 60 |
 
 `tools/validate.mjs` enforces all of these and explains each failure.

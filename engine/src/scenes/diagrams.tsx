@@ -209,9 +209,10 @@ export const Cycle: React.FC = () => {
   const cx = 540;
   // A triangle of three sits lower than a square of four, so both fill the board top to bottom.
   const cy = n === 3 ? 480 : 410;
+  // Nodes are big enough to read at phone size: icon 100 px, label up to 48 px.
   const R = 300;
   const bw = 330;
-  const bh = 110;
+  const bh = 140;
   const cw = n === 4 ? 230 : 320;
   const ang = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
   const P = nodes.map((_, i) => ({ x: cx + Math.cos(ang(i)) * R, y: cy + Math.sin(ang(i)) * (n === 4 ? R * 1.05 : R) }));
@@ -252,13 +253,13 @@ export const Cycle: React.FC = () => {
           <FadeIn at={ts[i]} style={{ width: "100%", height: "100%" }}>
             <div style={{ ...handBorder(nd.accent ? colors.blue : colors.ink, 4), width: "100%", height: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: colors.board, position: "relative" }}>
               {nd.icon ? (
-                <div style={{ width: 78, height: 78, position: "relative", flex: "none" }}>
-                  <Icon name={nd.icon} x={0} y={0} size={78} at={ts[i] + 2} tone={nd.accent ? "blue" : "ink"} />
+                <div style={{ width: 100, height: 100, position: "relative", flex: "none" }}>
+                  <Icon name={nd.icon} x={0} y={0} size={100} at={ts[i] + 2} tone={nd.accent ? "blue" : "ink"} />
                 </div>
               ) : null}
               <div style={{ display: "flex", flexDirection: "column", alignItems: nd.icon ? "flex-start" : "center" }}>
-                <div style={{ fontFamily: fonts.display, fontWeight: 700, fontSize: fitSize(nd.label, nd.icon ? 210 : 290, 42, 28, 0.55), color: nd.accent ? colors.blue : colors.ink, letterSpacing: -0.6 }}>{nd.label}</div>
-                {nd.sub ? <div style={{ fontFamily: fonts.hand, fontSize: 28, lineHeight: 1, color: colors.dim }}>{nd.sub}</div> : null}
+                <div style={{ fontFamily: fonts.display, fontWeight: 700, fontSize: fitSize(nd.label, nd.icon ? 190 : 290, 46, 30, 0.6, nd.sub ? 1 : 2), lineHeight: 1.0, maxWidth: nd.icon ? 190 : 290, color: nd.accent ? colors.blue : colors.ink, letterSpacing: -0.6 }}>{nd.label}</div>
+                {nd.sub ? <div style={{ fontFamily: fonts.hand, fontSize: 32, lineHeight: 1, color: colors.dim }}>{nd.sub}</div> : null}
               </div>
             </div>
           </FadeIn>

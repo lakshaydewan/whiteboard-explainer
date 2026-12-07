@@ -74,6 +74,8 @@ The hook's picture (`hook`'s big word, a `meter`, a `screen` showing the error) 
 9. **Where it's used** (`uses`). Two to four real products and what each uses the idea for, with a specific fact where you have one.
 10. **Takeaway** (last scene, always `takeaway`, with a `recap` row of icons). The one-line answer the viewer could say in an interview, the trade-off or when not to use it, then a call to action or a question for the comments. Don't skip the trade-off: without it the ending sounds like an ad, and interviewers always ask "when wouldn't you use it?" ("How does your college Wi-Fi login look? Tell me below").
 
+**For an algorithm or data structure** (binary search, hashing, a sorting method, a tree), the same arc with three changes: the scenario is a concrete input with real values ("find 23 in this list of 10 numbers"), "how it works" walks that input step by step in an `array` scene (one step per sentence), and the catch is its cost or precondition (it needs sorted data, the worst case is slow). Say the cost in plain counts before the notation: "a million items, twenty checks" first, then "that's log n".
+
 Each scene answers the question the previous one raised. Read the narration on its own: it should work as a 90-second podcast clip that a beginner could follow without the pictures.
 
 ## Writing for the ear
@@ -86,6 +88,7 @@ The narration is read by a text-to-speech voice and shown as captions, so:
 - Speak to the viewer: "you", "your app".
 - No brackets, markdown, slashes or emoji. No em or en dashes: the validator rejects them because the voice pauses oddly; use a comma or a full stop.
 - Write numbers the way they should be read when it matters: "one hundred" and "100" both work, "10x" is read as "10 x", so write "ten times".
+- IP addresses, versions and other dotted numbers: the voice reads "93.184.216.34" as a decimal number. In the narration write it as it is said, "ninety three dot one eight four dot two one six dot thirty four", or better, don't read it out at all ("an address like ninety three dot something") and show the digits on the board, in a `screen` row or a `stat` value. The same goes for "v2.1" (write "version two point one").
 - Acronyms the voice should spell out work as capitals (API, CPU, DNS). Words it gets wrong go in `pronounce` (see SKILL.md), for example `"kubectl": "cube control"`, `"k8s": "kubernetes"`, `"etcd": "et-see-dee"`, `"nginx": "engine x"`, `"PostgreSQL": "postgres"`, `"OAuth": "oh auth"`, `"YAML": "yammel"`. A `pronounce` key matches a whole word, ignoring case, surrounding punctuation and a possessive 's, so `"kubectl"` also covers "Kubectl," and "kubectl's". It never matches inside a longer word. To fix part of a domain like ".com", write the narration the way it should sound ("dot com") instead.
 - End the last scene with a call to action in the narration too, so the voice and the sticky note agree.
 
@@ -114,7 +117,7 @@ Every element can have a `cue`, a word (or two-word phrase) from the same scene'
 
 ## Choosing scene types
 
-Match the shape of the idea, and avoid the same type twice in a row. Whatever the type, give its things icons (see "Draw things, not words" above):
+Match the shape of the idea, and avoid the same type twice in a row (two `array` scenes in a row are fine when the second continues the walk). Whatever the type, give its things icons (see "Draw things, not words" above):
 
 | The idea is... | Use |
 |---|---|
@@ -122,6 +125,7 @@ Match the shape of the idea, and avoid the same type twice in a row. Whatever th
 | Things moving through a system: requests, messages, packets, jobs | `traffic` (`balance` spreads them, `filter` drops some in red, `queue` lines them up) |
 | A limited supply that gets used up: tokens, connections, threads, quota | `bucket` (`spend` refills from a tap, `borrow` returns after use) |
 | A number climbing toward or past a limit: load, memory, latency, cost | `meter` |
+| An algorithm narrowing down cells: binary search, two pointers, sliding window, hash buckets | `array` |
 | "X is ..." | `define` (with `icon`) |
 | "It's like ...": the everyday comparison, two or three pairs | `analogy` (right after `define`) |
 | A sequence: request path, pipeline, steps that hand off | `flow` |

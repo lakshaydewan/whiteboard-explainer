@@ -335,6 +335,42 @@ export const ICONS: Record<string, Part[]> = {
     { d: "M78 14 V46", ink: "blue" },
     { d: rect(64, 46, 28, 18), fill: "blue", ink: "blue" },
   ],
+  tree: [
+    { d: "M50 24 L26 52 M50 24 L74 52 M26 52 L16 80 M26 52 L36 80 M74 52 L64 80 M74 52 L84 80" },
+    { d: "M50 10 A12 12 0 1 1 49.9 10 Z", fill: "blue", ink: "blue" },
+    { d: "M26 42 A10 10 0 1 1 25.9 42 Z M74 42 A10 10 0 1 1 73.9 42 Z", fill: "tint" },
+    { d: "M16 72 A8 8 0 1 1 15.9 72 Z M36 72 A8 8 0 1 1 35.9 72 Z M64 72 A8 8 0 1 1 63.9 72 Z M84 72 A8 8 0 1 1 83.9 72 Z", fill: "white" },
+  ],
+  scissors: [
+    { d: "M30 64 L78 14 M70 64 L22 14", ink: "ink" },
+    { d: "M30 62 A14 14 0 1 1 29.9 62 Z M70 62 A14 14 0 1 1 69.9 62 Z", fill: "tint" },
+    { d: "M50 40 A3 3 0 1 1 49.9 40 Z", fill: "blue", ink: "blue" },
+  ],
+  tag: [
+    { d: "M50 10 H88 V48 L46 90 L10 54 Z", fill: "yellow" },
+    { d: "M72 22 A6 6 0 1 1 71.9 22 Z", fill: "white" },
+    { d: "M36 56 L54 38", ink: "blue" },
+  ],
+  contacts: [
+    { d: rect(20, 8, 62, 84), fill: "white" },
+    { d: "M14 24 H26 M14 44 H26 M14 64 H26" },
+    { d: "M51 30 A11 11 0 1 1 50.9 30 Z", fill: "tint" },
+    { d: "M34 72 Q51 50 68 72 Z", fill: "blue", ink: "blue" },
+  ],
+  split: [
+    { d: "M8 50 H44 L80 20 M44 50 L80 80" },
+    { d: "M66 16 L82 19 L77 34 M66 84 L82 81 L77 66", ink: "blue" },
+    { d: "M44 44 A6 6 0 1 1 43.9 44 Z", fill: "blue", ink: "blue" },
+  ],
+  dice: [
+    { d: rect(14, 14, 72, 72), fill: "white" },
+    { d: "M32 26 A6 6 0 1 1 31.9 26 Z M68 62 A6 6 0 1 1 67.9 62 Z M50 44 A6 6 0 1 1 49.9 44 Z", fill: "blue", ink: "blue" },
+  ],
+  ring: [
+    { d: "M50 14 A36 36 0 1 1 49.9 14 Z" },
+    { d: "M50 6 A8 8 0 1 1 49.9 6 Z M86 42 A8 8 0 1 1 85.9 42 Z M24 70 A8 8 0 1 1 23.9 70 Z", fill: "blue", ink: "blue" },
+    { d: "M74 72 A8 8 0 1 1 73.9 72 Z", fill: "white" },
+  ],
 };
 
 export const ICON_NAMES = Object.keys(ICONS);

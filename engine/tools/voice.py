@@ -11,6 +11,7 @@ If edge-tts is unreachable it falls back to the macOS `say` voice with estimated
 Usage: .venv/bin/python tools/voice.py <slug>
 """
 import asyncio
+import time
 import difflib
 import hashlib
 import json
@@ -86,12 +87,16 @@ def say_fallback(text, mp3):
 
 def speak(text, voice, rate, mp3):
     last = None
-    for attempt in range(3):
+    # Five tries, waiting 1, 2, 4 and 8 seconds between them: edge-tts often drops one request
+    # in a long run, and the macOS voice sounds much worse, so it is worth waiting for.
+    for attempt in range(5):
         try:
             return asyncio.run(edge(text, voice, rate, mp3)), "edge-tts"
         except Exception as e:  # network hiccups, rate limits
             last = e
             print(f"  edge-tts attempt {attempt + 1} failed: {e}")
+            if attempt < 4:
+                time.sleep(2 ** attempt)
     print(f"  falling back to macOS say ({last})")
     return say_fallback(text, mp3), "say"
 

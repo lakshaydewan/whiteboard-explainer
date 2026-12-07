@@ -241,7 +241,7 @@ export const Bucket: React.FC = () => {
 // "queue" lines them up inside the middle and a consumer drains them (message queues, buffers).
 // ---------------------------------------------------------------------------
 type TNode = { label: string; cue?: string; icon?: string };
-type TrafficScene = { mode?: "balance" | "filter" | "queue" | "fanout"; source: TNode; middle: TNode; targets: TNode[]; reject?: string };
+type TrafficScene = { mode?: "balance" | "filter" | "queue" | "fanout"; source: TNode; middle: TNode; targets: TNode[]; reject?: string; downAs?: "cross" | "cut" };
 
 const T_A = 22;
 const T_B = 24;
@@ -271,6 +271,7 @@ export const Traffic: React.FC = () => {
   const tDown = mode !== "filter" && cues.down ? c.at(cues.down, true) : -1;
   const tUp = tDown >= 0 && cues.up ? Math.max(c.at(cues.up, true), tDown + 20) : tDown >= 0 ? dur + 999 : -1;
   const isDown = (f: number) => tDown >= 0 && f >= tDown && f < tUp;
+  const cutLink = s.downAs === "cut";
 
   // Three targets span x 100 to 960: inside the side margins and clear of Instagram's buttons on the right.
   const tw = m === 1 ? 380 : m === 2 ? 320 : 250;
@@ -370,7 +371,22 @@ export const Traffic: React.FC = () => {
           : null}
 
         {/* a target that is down gets a red cross on its top-right corner until it comes back */}
-        {tDown >= 0 && frame < tUp ? <Mark kind="cross" x={tx(0) + tw / 2 - 30} y={TY - 74} size={48} at={tDown} /> : null}
+        {tDown >= 0 && frame < tUp && !cutLink ? <Mark kind="cross" x={tx(0) + tw / 2 - 30} y={TY - 74} size={48} at={tDown} /> : null}
+        {/* downAs "cut": the box is fine but the line to it breaks (a network partition, a cut cable). */}
+        {tDown >= 0 && frame < tUp && cutLink
+          ? (() => {
+              const b = B(0);
+              const q = qpt(b.x1, b.y1, b.cx, b.cy, b.x2, b.y2, 0.5);
+              return (
+                <>
+                  <DrawPath d={`M${b.x1} ${b.y1} Q ${b.cx} ${b.cy} ${b.x2} ${b.y2}`} at={tDown} dur={8} width={6} color={colors.red} dash />
+                  <rect x={q.x - 30} y={q.y - 30} width={60} height={60} fill={colors.board} opacity={prog(frame, tDown + 4, 4)} />
+                  <DrawPath d={`M${q.x - 34} ${q.y - 26} L${q.x - 8} ${q.y - 4} L${q.x - 22} ${q.y + 4} L${q.x + 4} ${q.y + 28}`} at={tDown + 4} dur={6} width={7} color={colors.red} />
+                  <DrawPath d={`M${q.x + 8} ${q.y - 28} L${q.x + 30} ${q.y - 6} L${q.x + 16} ${q.y + 2} L${q.x + 38} ${q.y + 24}`} at={tDown + 6} dur={6} width={7} color={colors.red} />
+                </>
+              );
+            })()
+          : null}
 
         {/* target pulses */}
         {arrivals.map((list, i) =>
@@ -434,7 +450,7 @@ export const Traffic: React.FC = () => {
       {s.middle?.icon && !queue ? <Icon name={s.middle.icon} x={346} y={midY - 46} size={92} at={tMid + 2} tone="blue" /> : null}
       {targets.map((t, i) =>
         t.icon ? (
-          <Icon key={`ti${i}`} name={t.icon} x={tx(i) - tw / 2 + 12} y={TY - 40} size={m === 3 ? 70 : 80} at={tT[i] + 2} tone={i === 0 && tDown >= 0 && frame >= tDown && frame < tUp ? "red" : "ink"} />
+          <Icon key={`ti${i}`} name={t.icon} x={tx(i) - tw / 2 + 12} y={TY - 40} size={m === 3 ? 70 : 80} at={tT[i] + 2} tone={i === 0 && !cutLink && tDown >= 0 && frame >= tDown && frame < tUp ? "red" : "ink"} />
         ) : null,
       )}
       <div style={{ position: "absolute", left: 340, top: srcY - 32, width: 400, textAlign: "center" }}>
@@ -514,8 +530,10 @@ export const Meter: React.FC = () => {
   const tNote = c.at(cues.note);
   const from = s.from ?? 0;
   const to = s.to;
-  const decimals = (String(to).split(".")[1] ?? "").length;
-  const max = Math.max(to, s.limit ?? 0, from) * 1.12 || 1;
+  // Count with as many decimals as any of the numbers has, so 0.4 to 2.5 never shows "1" or "2".
+  const decimals = Math.max(...[to, from, s.limit ?? 0].map((x) => (String(x).split(".")[1] ?? "").length));
+  // With a limit, leave room past it; without one the bar ends full.
+  const max = (s.limit !== undefined ? Math.max(to, s.limit, from) * 1.12 : Math.max(to, from)) || 1;
   const runEnd = Math.max(tStart + 30, Math.min(tStart + 75, (scene.audioFrames || scene.durationInFrames) * 0.8));
   const p = interpolate(frame, [tStart, runEnd], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: (x) => 1 - Math.pow(1 - x, 2.2) });
   const v = from + (to - from) * p;
@@ -576,6 +594,135 @@ export const Meter: React.FC = () => {
       {s.icon ? <Icon name={s.icon} x={s.note ? 70 : 430} y={s.note ? 555 : 545} size={215} at={tStart} tone={over ? "red" : "ink"} /> : null}
       {ticks.map((t, i) => (
         <Sfx key={i} at={t} kind="tick" volume={0.12} />
+      ))}
+    </>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// array: a row of cells that an algorithm walks through. Each step moves the active range
+// (cells outside it go grey) and points at one or two cells, on its cue. Use for binary search,
+// two pointers, sliding windows, scanning: anything where the idea is "which cells we still look at".
+// ---------------------------------------------------------------------------
+type ArrayStep = { from?: number; to?: number; mark?: number | number[]; markLabel?: string; tone?: "found" | "miss"; say?: string; cue?: string };
+type ArrayScene = { label?: string; icon?: string; values: (string | number)[]; steps: ArrayStep[]; note?: string };
+
+export const ArrayScan: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { scene } = useScene();
+  const s = scene as unknown as ArrayScene;
+  const cues = cuesOf(scene);
+  const steps = s.steps ?? [];
+  const c = useCuer(2 + steps.length);
+  const tArr = c.at(cues.array);
+  const tS = steps.map((st) => c.at(st.cue));
+  const tNote = c.at(cues.note);
+  const vals = (s.values ?? []).map(String);
+  const n = Math.max(1, vals.length);
+  const cw = Math.min(124, Math.floor(920 / n));
+  const X0 = (1080 - cw * n) / 2;
+  const CY = s.label ? 230 : 150;
+  const CH = Math.round(Math.min(150, cw * 1.3));
+  const cx = (i: number) => X0 + cw * i + cw / 2;
+
+  // The active range, eased from one step's range to the next over 14 frames.
+  let lo = 0;
+  let hi = n - 1;
+  let cur = -1;
+  steps.forEach((st, i) => {
+    if (frame < tS[i]) return;
+    const p = easeInOut(clamp01((frame - tS[i]) / 14));
+    lo = lerp(lo, st.from ?? lo, p);
+    hi = lerp(hi, st.to ?? hi, p);
+    cur = i;
+  });
+  const step = cur >= 0 ? steps[cur] : undefined;
+  const marks = step?.mark === undefined ? [] : Array.isArray(step.mark) ? step.mark : [step.mark];
+  // Where each pointer sits: it slides from the previous step's position.
+  const prevMarks = cur > 0 && steps[cur - 1].mark !== undefined ? ([] as number[]).concat(steps[cur - 1].mark as number) : [];
+  const slide = cur >= 0 ? easeInOut(clamp01((frame - tS[cur]) / 12)) : 0;
+  const found = step?.tone === "found";
+  const shown = prog(frame, tArr, 10);
+  const BY = CY + CH + 26; // top of the pointer arrows
+
+  return (
+    <>
+      {s.label ? (
+        <div style={{ position: "absolute", left: 90, width: 900, top: 30, display: "flex", justifyContent: "center", alignItems: "center", gap: 24 }}>
+          {s.icon ? <div style={{ position: "relative", width: 110, height: 110 }}><Icon name={s.icon} x={0} y={0} size={110} at={tArr} tone="blue" /></div> : null}
+          <WriteOn at={tArr} style={hand(60, colors.ink)}>
+            {s.label}
+          </WriteOn>
+        </div>
+      ) : null}
+      <Canvas>
+        {vals.map((_, i) => {
+          const out = i < lo - 0.5 || i > hi + 0.5;
+          const isFound = found && marks.includes(i) && frame >= tS[cur] + 6;
+          return (
+            <g key={i} opacity={shown}>
+              <rect x={X0 + cw * i + 4} y={CY + 4} width={cw - 8} height={CH - 8} rx={10} fill={isFound ? colors.blue : out ? colors.grid : colors.card} opacity={out ? 0.7 : 1} />
+              <SketchRect x={X0 + cw * i} y={CY} w={cw} h={CH} at={tArr + i * 2} dur={8} seed={60 + i} color={out ? colors.dim : colors.ink} width={out ? 3 : 5} />
+            </g>
+          );
+        })}
+        {/* The bracket over the cells still in play. */}
+        {cur >= 0 ? (
+          <path d={`M${X0 + cw * lo + 6} ${CY - 14} L${X0 + cw * lo + 6} ${CY - 34} L${X0 + cw * (hi + 1) - 6} ${CY - 34} L${X0 + cw * (hi + 1) - 6} ${CY - 14}`} fill="none" stroke={colors.blue} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={prog(frame, tS[0], 8)} />
+        ) : null}
+        {marks.map((m, j) => {
+          const from = prevMarks[j] ?? prevMarks[0] ?? m;
+          const x = lerp(cx(from), cx(m), slide);
+          const col = step?.tone === "miss" ? colors.red : colors.blue;
+          return (
+            <g key={j} opacity={prog(frame, tS[cur], 6)}>
+              <path d={`M${x} ${BY + 70} L${x} ${BY + 4} M${x - 22} ${BY + 28} L${x} ${BY + 4} L${x + 22} ${BY + 28}`} fill="none" stroke={col} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
+            </g>
+          );
+        })}
+        {found ? marks.map((m, j) => <Pulse key={j} x={cx(m)} y={CY + CH / 2} r={cw * 0.7} p={(frame - tS[cur] - 6) / 18} />) : null}
+        {step?.tone === "miss" ? marks.map((m, j) => <Mark key={`${cur}-${j}`} kind="cross" x={cx(m) - cw * 0.3} y={CY + CH * 0.2} size={cw * 0.6} at={tS[cur] + 6} color={colors.red} />) : null}
+      </Canvas>
+      {vals.map((v, i) => {
+        const out = i < lo - 0.5 || i > hi + 0.5;
+        const isFound = found && marks.includes(i) && frame >= tS[cur] + 6;
+        return (
+          <div key={i} style={{ position: "absolute", left: X0 + cw * i, width: cw, top: CY, height: CH, display: "flex", alignItems: "center", justifyContent: "center", opacity: prog(frame, tArr + i * 2 + 4, 6) }}>
+            <div style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: fitSize(v, cw - 16, Math.min(72, cw * 0.62), 26, 0.6), color: isFound ? colors.card : out ? colors.dim : colors.ink, opacity: out ? 0.55 : 1 }}>{v}</div>
+          </div>
+        );
+      })}
+      {marks.map((m, j) => {
+        const from = prevMarks[j] ?? prevMarks[0] ?? m;
+        const x = lerp(cx(from), cx(m), slide);
+        const label = step?.markLabel ?? "";
+        return label ? (
+          <div key={j} style={{ position: "absolute", left: x - 120, width: 240, top: BY + 74, textAlign: "center", opacity: prog(frame, tS[cur], 6) }}>
+            <div style={hand(44, step?.tone === "miss" ? colors.red : colors.blue)}>{marks.length > 1 ? label.split("/")[j] ?? label : label}</div>
+          </div>
+        ) : null;
+      })}
+      {/* What this step found out, one line under the row; it changes with each step. */}
+      {steps.map((st, i) =>
+        st.say && i === cur ? (
+          <div key={i} style={{ position: "absolute", left: 90, width: 900, top: BY + 150, textAlign: "center" }}>
+            <WriteOn at={tS[i] + 4} style={hand(fitSize(st.say, 900, 54, 38, 0.5), st.tone === "found" ? colors.blue : st.tone === "miss" ? colors.red : colors.ink)}>
+              {st.say}
+            </WriteOn>
+          </div>
+        ) : null,
+      )}
+      {s.note ? (
+        <>
+          <Sticky at={tNote} x={240} y={Math.max(BY + 260, 640)} w={600} rotate={-2} size={fitSize(s.note, 1250, 46, 36, 0.5)}>
+            {s.note}
+          </Sticky>
+          <Sfx at={tNote} kind="pop" />
+        </>
+      ) : null}
+      <Sfx at={tArr} kind="tick" volume={0.18} />
+      {steps.map((st, i) => (
+        <Sfx key={i} at={tS[i]} kind={st.tone === "found" ? "pop" : "tick"} volume={st.tone === "found" ? 0.3 : 0.18} />
       ))}
     </>
   );

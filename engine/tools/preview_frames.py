@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ANIMATED = ("bucket", "traffic", "meter")
+ANIMATED = ("bucket", "traffic", "meter", "array")
 
 
 def plan(timeline):
