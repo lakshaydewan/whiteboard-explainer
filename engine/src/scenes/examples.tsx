@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { useCurrentFrame } from "remotion";
 import { colors, fonts } from "../theme";
 import { Cuer, prog, useScene } from "../ui/anim";
@@ -15,7 +15,9 @@ import { Orb, easeInOut, qpt } from "../ui/Orbs";
 type Cues = Record<string, string | undefined>;
 const useCuer = (count: number) => {
   const { scene, fps, lead } = useScene();
-  return useMemo(() => new Cuer(scene, fps, lead, count), [scene, fps, lead, count]);
+  // A fresh Cuer every render: it keeps a cursor and a counter, and reusing one across frames made
+  // uncued elements drift later on every frame rendered in the same batch.
+  return new Cuer(scene, fps, lead, count);
 };
 const cuesOf = (s: Record<string, unknown>) => (s.cues ?? {}) as Cues;
 

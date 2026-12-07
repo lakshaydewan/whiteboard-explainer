@@ -1,5 +1,6 @@
 import { ArrayScan, Bucket, Meter, Traffic } from "./scenes/motion";
 import { Analogy, Screen, Uses } from "./scenes/examples";
+import { Bars, Ring } from "./scenes/shapes";
 import React from "react";
 import { AbsoluteFill, interpolate, Sequence, staticFile, useVideoConfig } from "remotion";
 import { Audio } from "@remotion/media";
@@ -30,6 +31,8 @@ export const SCENES: Record<string, React.FC> = {
   analogy: Analogy,
   uses: Uses,
   array: ArrayScan,
+  ring: Ring,
+  bars: Bars,
 };
 
 // Full reel: scenes slide across the board like a camera panning to the next

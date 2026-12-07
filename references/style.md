@@ -67,7 +67,7 @@ Side margins 90 px. Nothing important goes right of x 950 below y 1100 (the like
 - `engine/src/theme.ts`: colours, fonts, layout bands.
 - `engine/src/ui/`: pen strokes (`Sketch.tsx`), handwriting, highlighter and sticky notes (`Marker.tsx`), the scene frame and sound effects (`Board.tsx`), captions (`Captions.tsx`), cue timing (`anim.ts`).
 - `engine/src/ui/Icons.tsx`: the icon set. Each icon is a list of SVG paths on a 100x100 grid with a fill and an ink colour. To add one, add an entry to `ICONS`, run `tools/icon-sheet.sh` to redraw `references/icons.jpg`, and look at it at small sizes. The validator reads the names from this file.
-- `engine/src/scenes/`: the seventeen scene types. `basic.tsx` and `diagrams.tsx` hold the still ones, `motion.tsx` the animated ones (bucket, traffic, meter, array), and `examples.tsx` the real-world ones (screen, uses, analogy).
+- `engine/src/scenes/`: the nineteen scene types. `basic.tsx` and `diagrams.tsx` hold the still ones, `motion.tsx` the animated ones (bucket, traffic, meter, array), `shapes.tsx` the ring and bar chart, and `examples.tsx` the real-world ones (screen, uses, analogy).
 - `engine/tools/validate.mjs`: limits. If you change a layout, update its limits here and in `references/scenes.md`.
 
 After any engine change: run `scripts/setup.sh`, then `tools/build.sh rate-limiting` with the example script, and look at the storyboard.

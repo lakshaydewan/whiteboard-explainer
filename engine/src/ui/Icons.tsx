@@ -371,6 +371,16 @@ export const ICONS: Record<string, Part[]> = {
     { d: "M50 6 A8 8 0 1 1 49.9 6 Z M86 42 A8 8 0 1 1 85.9 42 Z M24 70 A8 8 0 1 1 23.9 70 Z", fill: "blue", ink: "blue" },
     { d: "M74 72 A8 8 0 1 1 73.9 72 Z", fill: "white" },
   ],
+  road: [
+    { d: "M34 10 L12 90 H88 L66 10 Z", fill: "tint" },
+    { d: "M50 16 V28 M50 40 V54 M50 66 V82", ink: "blue" },
+  ],
+  mailbox: [
+    { d: "M18 46 Q18 22 42 22 H70 Q86 22 86 46 V66 H18 Z", fill: "white" },
+    { d: "M46 66 V92 M36 92 H58" },
+    { d: "M30 40 H52", ink: "blue" },
+    { d: "M74 46 V30 H86 V38 H74", fill: "red", ink: "red" },
+  ],
 };
 
 export const ICON_NAMES = Object.keys(ICONS);

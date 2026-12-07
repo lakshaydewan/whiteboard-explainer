@@ -5,7 +5,8 @@
 - Fields every scene has
 - hook, define, stat, list, takeaway
 - flow, cluster, cycle, compare, code
-- Animated: bucket, traffic, meter, array
+- Animated: bucket, traffic, meter, array, ring
+- Charts: bars
 - Real world: screen, uses, analogy
 - Icons
 - Limits at a glance
@@ -53,7 +54,7 @@ Elements draw in the order their cue keys are listed for each type below, and ea
 
 | Field | Limit | Notes |
 |---|---|---|
-| type | one of the seventeen below | |
+| type | one of the nineteen below | |
 | title | 3 to 34 chars, aim for 26 or fewer | headline at the top |
 | narration | 6 to 55 words | spoken and captioned; no dashes, brackets or markdown |
 | cues | object | for single elements: `{ "big": "word" }`. Array items carry their own `cue` |
@@ -101,7 +102,7 @@ The term in big blue letters with a red underline, a definition underneath and u
 
 Optional `icon`: the thing itself. With no examples and no analogy it is drawn big in the empty lower half; with examples and no analogy it fills the lower right and the example chips stack beside it; with an analogy it sits beside the term. Optional `analogyIcon`: the everyday object from the analogy (`ship`, `guard`, `bike`), drawn next to the sticky. Always give an `analogy` its `analogyIcon`, or draw it as an `analogy` scene.
 
-`term` up to 16 chars. `definition` up to 110 chars, plain English. `examples` 1 to 3 chips of up to 16 chars, as strings or `{ "text", "cue" }`. `analogy` up to 70 chars, shown on a sticky note: the everyday comparison from the narration. Cue keys: `term`, `definition`, `analogy`.
+`term` up to 20 chars. `definition` up to 110 chars, plain English. `examples` 1 to 3 chips of up to 16 chars, as strings or `{ "text", "cue" }`. `analogy` up to 70 chars, shown on a sticky note: the everyday comparison from the narration. Cue keys: `term`, `definition`, `analogy`.
 
 ## stat
 
@@ -331,6 +332,7 @@ Patterns that are easy to miss:
 - **The link breaks, not the box.** Add `"downAs": "cut"` with `cues.down`: instead of a cross on the first target, the line to it turns red and snaps with a zigzag, and orbs go to the other targets. Use it for network partitions (CAP theorem, split brain), a cut cable, a lost connection to one region. The box itself stays ink, because nothing is wrong with it.
 - **Everything gets refused.** Balance mode with one target and `cues.down` (no `up`): from the `down` word on, every orb turns red and falls away. Use it for an outage, a dead database, a DNS server that does not answer.
 - **Look up, then answer** (DNS, a cache hit, a database index): traffic has no return trip. Show the lookup as `balance` with the middle as the thing that knows (`"middle": { "label": "DNS resolver", "icon": "contacts" }`) and the answer in the narration and a following `stat` or `screen` scene ("93.184.216.34", "found in 1 ms"). For hit against miss, use `filter`: hits go through to the target, misses drop to the side with `"reject": "miss: ask the DB"`.
+- **One neighbour takes it all.** Add `"takeover": 1` with `cues.down`: while the first target is down, its whole share goes to target 1 only and the other targets keep their own share. Use it for a plain hash ring losing a server (the next server clockwise takes every key) before virtual nodes spread the load.
 - **Down needs the target first.** Say the first target's cue before the `down` word, or the cross is drawn on an empty spot. The validator warns.
 
 `source`, `middle` and each target take an `icon` (`users` for the source, `funnel` or `balance` for the middle, `server` or `database` for targets). The source icon sits left of its ellipse, the others inside their boxes; the middle icon is skipped in `queue` mode, where the pill is the picture. A target that goes `down` turns red.
@@ -383,7 +385,61 @@ A row of up to 10 cells that an algorithm walks through. Each step, on its cue, 
 }
 ```
 
+Add `"reveal": true` to keep each cell empty until a step points at it or past it: a reply written token by token, a queue filling up, a list being built. The whole row uses one text size, set by the longest value.
+
 `values` 3 to 10 numbers or strings, up to 4 chars each (3 with more than 8 cells). `steps` 1 to 6, each with `from` and `to` (cell indexes, 0-based, of the range still in play; leave them out to keep the last range), `mark` (one index, or two like `[0, 9]` for two pointers), `markLabel` up to 12 chars under the arrow (two pointers: `"left/right"`), `say` up to 34 chars, `tone` `"found"` (the cell fills blue) or `"miss"` (red cross) and a `cue`. `label` up to 26 chars at the top with an optional `icon`. `note` up to 60 chars on a sticky. Cue keys: `array`, each step's `cue`, `note`. Spread the steps over the narration: one step every sentence or so, so each move gets a second on screen.
+
+## ring
+
+Servers and keys on one circle. Each key belongs to the next server clockwise, drawn as a blue arc from the key to its server. Steps add or remove a server on their cue; the arcs of the keys that change owner swing to the new server in red for a moment, so the viewer sees exactly which keys moved. Use it for consistent hashing, hash rings, round robin, anything that goes round.
+
+```json
+{
+  "type": "ring",
+  "title": "Add one server",
+  "servers": [
+    { "label": "Cache 1", "at": 0, "cue": "three" },
+    { "label": "Cache 2", "at": 120 },
+    { "label": "Cache 3", "at": 240 }
+  ],
+  "keys": [
+    { "label": "photo 7", "at": 40, "cue": "photos" },
+    { "label": "photo 42", "at": 160 },
+    { "label": "photo 99", "at": 200 },
+    { "label": "photo 3", "at": 300 }
+  ],
+  "steps": [{ "add": { "label": "Cache 4", "at": 180 }, "say": "only photo 42 moves", "cue": "add" }],
+  "note": "A new server takes one slice",
+  "narration": "Three caches sit on the ring, and each of the photos walks clockwise to the next one. Now add a fourth cache. Only one photo moves.",
+  "cues": { "ring": "ring", "note": "only" }
+}
+```
+
+`at` is an angle: 0 is the top, 90 the right, 180 the bottom, clockwise. Keep everything at least 22 degrees apart so labels do not overlap; the validator warns. `servers` 1 to 5 and `keys` 1 to 6, labels up to 10 chars, optional server `icon` (default `server`). `steps` 1 to 3, each `{ "add": { "label", "at" } }` or `{ "remove": <server index> }` with an optional `say` (up to 34 chars) and a `cue`. Servers added by a step are blue. `note` up to 60 chars. Cue keys: `ring`, each server's and key's `cue`, each step's `cue`, `note`.
+
+## bars
+
+2 to 5 labelled bars that grow on their cues while their values count up. One can be picked: it turns blue with a pulse. Use it for probabilities (which next word wins), market shares, sizes, "which is biggest".
+
+```json
+{
+  "type": "bars",
+  "title": "Every word gets a score",
+  "label": "Chai is best with...",
+  "unit": "%",
+  "bars": [
+    { "label": "milk", "value": 41, "cue": "milk" },
+    { "label": "ginger", "value": 22, "cue": "ginger" },
+    { "label": "rusk", "value": 14, "cue": "rusk" },
+    { "label": "others", "value": 23, "cue": "rest" }
+  ],
+  "pick": 0,
+  "narration": "The model gives milk forty one percent, ginger twenty two, rusk fourteen, and the rest share what is left. Then it picks milk.",
+  "cues": { "pick": "picks" }
+}
+```
+
+`label` up to 40 chars above the bars. Bar `label` up to 14 chars (10 with an `icon`), `value` a number, `tone` `"accent"` (blue) or `"bad"` (red). `unit` up to 4 chars. `pick` is a bar index. `note` up to 60 chars. Cue keys: `label`, each bar's `cue`, `pick`, `note`.
 
 ## screen
 
@@ -461,7 +517,7 @@ Every `icon` field takes one of these names. `references/icons.jpg` shows them a
 | Devices | `laptop`, `phone`, `desktop`, `server`, `database`, `cpu`, `robot`, `headphones`, `gamepad` |
 | Software | `browser`, `file`, `copy`, `folder`, `code`, `terminal`, `layers`, `checklist`, `book`, `bookmark`, `queue` |
 | Containers and transport | `container`, `box`, `ship`, `crane`, `truck`, `car`, `bike`, `cart`, `tap`, `bucket` |
-| Places | `store`, `warehouse`, `bank`, `house`, `door`, `cloud`, `globe`, `pin`, `network`, `wifi` |
+| Places | `road`, `mailbox`, `store`, `warehouse`, `bank`, `house`, `door`, `cloud`, `globe`, `pin`, `network`, `wifi` |
 | Security and money | `lock`, `key`, `shield`, `idcard`, `card`, `coin`, `ticket` |
 | Messages and states | `mail`, `message`, `megaphone`, `bell`, `clock`, `hourglass`, `calendar`, `chart`, `bolt`, `fire`, `warning`, `bug`, `bulb`, `search`, `star`, `heart`, `signal`, `video`, `photo` |
 | Tools and actions | `gear`, `wheel`, `plug`, `balance`, `funnel`, `trash`, `upload`, `download`, `sync`, `rocket`, `food`, `scissors`, `split`, `tag`, `dice` |
@@ -484,6 +540,8 @@ Pick the icon a beginner would draw for the thing: a request is a `mail` or `pho
 | uses | `items[].icon` |
 | analogy | `pairs[].from.icon`, `pairs[].to.icon` (required) |
 | array | `icon` (next to the label) |
+| ring | `servers[].icon` |
+| bars | `bars[].icon` |
 
 ---
 
@@ -492,7 +550,7 @@ Pick the icon a beginner would draw for the thing: a request is a `mail` or `pho
 | Type | Main limits |
 |---|---|
 | hook | big 8, annotation 20, note 60 |
-| define | term 16, definition 110, examples 3 x 16, analogy 70 |
+| define | term 20, definition 110, examples 3 x 16, analogy 70 |
 | stat | value 7, label 40, note 60 |
 | list | 2 to 5 items x 34 |
 | takeaway | line 120, key 50, checks 3 x 20 (34 without cta; 2 with a recap), cta 30, recap 2 to 4 x 16 (12 with 4) |
@@ -508,5 +566,7 @@ Pick the icon a beginner would draw for the thing: a request is a `mail` or `pho
 | uses | 2 to 4 items, name 20, use 36 |
 | analogy | 2 to 3 pairs, label 18, left/right 20, note 60 (2 pairs only) |
 | array | 3 to 10 values x 4 (3 above 8 cells), 1 to 6 steps, say 34, markLabel 12, label 26, note 60 |
+| ring | 1 to 5 servers, 1 to 6 keys, labels 10, 1 to 3 steps, say 34, note 60 |
+| bars | 2 to 5 bars, label 14 (10 with icon), unit 4, label 40, note 60 |
 
 `tools/validate.mjs` enforces all of these and explains each failure.

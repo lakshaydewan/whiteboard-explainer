@@ -47,7 +47,7 @@ Read `references/writing.md` before writing anything. The bar is teaching qualit
 6. **The analogy.** One everyday comparison, mapped precisely: two or three pairs (the everyday thing and the tech thing it stands for), so it can be drawn as an `analogy` scene.
 7. **The catch and the trade-off.** The naive fix that falls short, the common wrong answer, or the interviewer's follow-up question. Also decide the trade-off: what the idea costs, or when you wouldn't use it. It goes in the takeaway.
 8. **Where it's used.** Two to four real products and what each uses the idea for, with a true, specific fact.
-9. **The beats.** 11 to 14 scenes following the arc in writing.md, about 250 to 320 words, so the reel lands at 85 to 110 seconds. Choose each scene's type from `references/scenes.md` (seventeen types). Animate the mechanism with `traffic`, `bucket` and `meter`, and walk an algorithm through its data with `array`; show the scenario with `screen`; draw the analogy with `analogy`; show applications with `uses`.
+9. **The beats.** 11 to 14 scenes following the arc in writing.md, about 250 to 320 words, so the reel lands at 85 to 110 seconds. Choose each scene's type from `references/scenes.md` (nineteen types). Animate the mechanism with `traffic`, `bucket` and `meter`, walk an algorithm through its data with `array`, draw anything on a circle with `ring`, compare amounts with `bars`; show the scenario with `screen`; draw the analogy with `analogy`; show applications with `uses`.
 10. **The pictures.** Every scene draws real things, not only words. For each thing the reel talks about (a server, a user, an image, a message), pick an icon from the set in `references/scenes.md` and use the same icon every time it appears. Look at `references/icons.jpg` once to see what they look like. Use `code` at most once.
 
 Get facts right. Check every number, date and product claim with web search when it is available. If you can't verify a detail, say it more generally rather than guess. A wrong fact in an explainer costs more trust than a vague one.
@@ -70,7 +70,7 @@ node ~/whiteboard-studio/tools/validate.mjs ~/whiteboard-studio/videos/<slug>/sc
 bash ~/whiteboard-studio/tools/build.sh <slug>
 ```
 
-It takes 2 to 5 minutes, so run it with a long command timeout (or in the background). It validates the script, generates narration (edge-tts neural voice, with word timings, pauses trimmed), and renders one fully drawn frame per scene into `~/whiteboard-studio/out/<slug>/preview/contact.jpg`. When the script has animated scenes it also writes `motion.jpg`: each animated scene at 30, 55 and 80% of its length, one row per scene.
+It takes 2 to 5 minutes, so run it with a long command timeout (or in the background). It validates the script, generates narration (edge-tts neural voice, with word timings, pauses trimmed), and renders one fully drawn frame per scene into `~/whiteboard-studio/out/<slug>/preview/contact.jpg`. When the script has animated scenes it also writes `motion.jpg`: each animated scene at 30, 55 and 80% of its length, one row per scene. It prints the measured length (`OK length 108.4 s`) and warns above 112 s with how many words to cut; fix that before rendering.
 
 - If validation prints `ERROR` lines, fix the script and run it again. The limits are not arbitrary: each one is the space that scene's layout actually has, so a script that passes renders without overflow.
 - Treat validation `WARN` lines as things to fix, not notes. They flag long scenes, a long hook, a missing glossary, a glossary term the narration never says, a scene with no picture (no icons), more than one `code` scene, and a reel with no animated scene, no `screen` or no `uses`.
@@ -135,7 +135,7 @@ Change the config only when the person asks (for example "use a female voice fro
 
 ## When something fails
 
-- `edge-tts` errors: the script retries three times, then falls back to the offline macOS voice and prints a WARN. Tell the person the neural voice was unavailable and offer to re-run later; re-running only regenerates the scenes that used the fallback if you delete their `public/videos/<slug>/audio/sNN.json` files.
+- `edge-tts` errors: each scene gets 5 tries; a scene that still fails is set aside and tried twice more after the others, 20 seconds apart. Only then does it fall back to the offline macOS voice, and the build prints `WARN scenes s07, ... used the offline macOS voice`. Run build.sh again a few minutes later: it regenerates only those scenes (no files to delete). Never run two builds at the same time: edge-tts then fails far more often. If the voice is still unavailable, tell the person and offer to re-run later.
 - Render errors mentioning a scene type or a field: the script got past validation with a shape the engine does not expect. Compare that scene with `examples/rate-limiting.json`.
 - Validation warnings (WARN) don't stop the build, but read them: a cue said out of order or a long script makes a worse video. Fix them unless there is a reason not to.
 - Fonts download from Google Fonts during rendering and the voice needs the internet, so a network outage stops the build. Say so plainly.

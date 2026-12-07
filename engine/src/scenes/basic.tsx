@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import { colors, fonts } from "../theme";
 import { Cuer, useScene } from "../ui/anim";
@@ -10,7 +10,9 @@ import { Icon } from "../ui/Icons";
 type Cues = Record<string, string | undefined>;
 const useCuer = (count: number) => {
   const { scene, fps, lead } = useScene();
-  return useMemo(() => new Cuer(scene, fps, lead, count), [scene, fps, lead, count]);
+  // A fresh Cuer every render: it keeps a cursor and a counter, and reusing one across frames made
+  // uncued elements drift later on every frame rendered in the same batch.
+  return new Cuer(scene, fps, lead, count);
 };
 const cuesOf = (s: Record<string, unknown>) => (s.cues ?? {}) as Cues;
 type Item = { text: string; cue?: string; tone?: "good" | "bad"; icon?: string };
@@ -92,7 +94,7 @@ export const Define: React.FC = () => {
   // With examples and no analogy, the icon fills the lower right and the example chips stack beside it.
   const sideIcon = !!s.icon && ex.length > 0 && !s.analogy;
   const termW = s.icon && !bigIcon && !sideIcon ? 690 : 900;
-  const f = fitSize(s.term, termW, 150, 80, 0.6);
+  const f = fitSize(s.term, termW, 150, 72, 0.6);
   const tw = Math.min(termW, s.term.length * f * 0.6);
   const anY = ex.length ? 600 : 525;
   return (
@@ -107,7 +109,7 @@ export const Define: React.FC = () => {
       </Canvas>
       {s.icon && !bigIcon && !sideIcon ? <Icon name={s.icon} x={800} y={-14} size={215} at={tTerm + 4} tone="blue" /> : null}
       {sideIcon ? <Icon name={s.icon} x={700} y={500} size={280} at={tDef + 10} tone="blue" /> : null}
-      {bigIcon ? <Icon name={s.icon} x={370} y={440} size={340} at={tDef + 10} tone="blue" /> : null}
+      {bigIcon ? <Icon name={s.icon} x={350} y={450} size={380} at={tDef + 10} tone="blue" /> : null}
       <div style={{ position: "absolute", left: 90, top: 90 + f, width: 900 }}>
         <WriteOn at={tDef} dur={20} style={{ fontFamily: fonts.display, fontWeight: 500, fontSize: 54, lineHeight: 1.28, letterSpacing: -0.6, color: colors.ink }}>
           {s.definition}

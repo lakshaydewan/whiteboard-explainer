@@ -14,7 +14,9 @@ import { Icon } from "../ui/Icons";
 type Cues = Record<string, string | undefined>;
 const useCuer = (count: number) => {
   const { scene, fps, lead } = useScene();
-  return useMemo(() => new Cuer(scene, fps, lead, count), [scene, fps, lead, count]);
+  // A fresh Cuer every render: it keeps a cursor and a counter, and reusing one across frames made
+  // uncued elements drift later on every frame rendered in the same batch.
+  return new Cuer(scene, fps, lead, count);
 };
 const cuesOf = (s: Record<string, unknown>) => (s.cues ?? {}) as Cues;
 const hand = (size: number, color: string = colors.ink, weight = 700): React.CSSProperties => ({
@@ -241,7 +243,7 @@ export const Bucket: React.FC = () => {
 // "queue" lines them up inside the middle and a consumer drains them (message queues, buffers).
 // ---------------------------------------------------------------------------
 type TNode = { label: string; cue?: string; icon?: string };
-type TrafficScene = { mode?: "balance" | "filter" | "queue" | "fanout"; source: TNode; middle: TNode; targets: TNode[]; reject?: string; downAs?: "cross" | "cut" };
+type TrafficScene = { mode?: "balance" | "filter" | "queue" | "fanout"; source: TNode; middle: TNode; targets: TNode[]; reject?: string; downAs?: "cross" | "cut"; takeover?: number };
 
 const T_A = 22;
 const T_B = 24;
@@ -299,7 +301,14 @@ export const Traffic: React.FC = () => {
       const ready = tT.map((t, i) => (t <= x.t + T_A && !(i === 0 && isDown(x.t + T_A)) ? i : -1)).filter((i) => i >= 0);
       // With its only target down, a request has nowhere to go and fails in red.
       if (!queue && !ready.length && isDown(x.t + T_A)) drop = true;
-      const target = ready.length ? ready[k % ready.length] : 0;
+      let target = ready.length ? ready[k % ready.length] : 0;
+      // takeover: while the first target is down, only this one neighbour gets its share (a plain hash
+      // ring), instead of the share spreading over every other target.
+      if (s.takeover !== undefined && isDown(x.t + T_A)) {
+        const all = tT.map((t, i) => (t <= x.t + T_A ? i : -1)).filter((i) => i >= 0);
+        const base = all.length ? all[k % all.length] : 0;
+        target = base === 0 ? Math.min(Math.max(1, s.takeover), m - 1) : base;
+      }
       // Fan-out: every target already on the board gets its own copy of the orb.
       return { spawn: x.t, mid: x.t + T_A, target, fan: ready.length ? ready : [0], drop, serve: -1, enterIdx: 0 };
     });
@@ -605,7 +614,7 @@ export const Meter: React.FC = () => {
 // two pointers, sliding windows, scanning: anything where the idea is "which cells we still look at".
 // ---------------------------------------------------------------------------
 type ArrayStep = { from?: number; to?: number; mark?: number | number[]; markLabel?: string; tone?: "found" | "miss"; say?: string; cue?: string };
-type ArrayScene = { label?: string; icon?: string; values: (string | number)[]; steps: ArrayStep[]; note?: string };
+type ArrayScene = { label?: string; icon?: string; values: (string | number)[]; steps: ArrayStep[]; note?: string; reveal?: boolean };
 
 export const ArrayScan: React.FC = () => {
   const frame = useCurrentFrame();
@@ -616,7 +625,8 @@ export const ArrayScan: React.FC = () => {
   const c = useCuer(2 + steps.length);
   const tArr = c.at(cues.array);
   const tS = steps.map((st) => c.at(st.cue));
-  const tNote = c.at(cues.note);
+  // An uncued note waits until a moment after the last step, so it never lands before the walk ends.
+  const tNote = cues.note ? c.at(cues.note) : Math.max(c.at(undefined), (tS[tS.length - 1] ?? 0) + 24);
   const vals = (s.values ?? []).map(String);
   const n = Math.max(1, vals.length);
   const cw = Math.min(124, Math.floor(920 / n));
@@ -644,6 +654,18 @@ export const ArrayScan: React.FC = () => {
   const found = step?.tone === "found";
   const shown = prog(frame, tArr, 10);
   const BY = CY + CH + 26; // top of the pointer arrows
+  // One text size for the whole row, set by the longest value, so "is" and "best" match.
+  const longest = vals.reduce((a, v) => (v.length > a.length ? v : a), "");
+  const vSize = fitSize(longest, cw - 16, Math.min(72, cw * 0.62), 22, 0.6);
+  // reveal: a cell's value stays hidden (an empty box) until a step points at it or past it.
+  const reached = (i: number) => {
+    if (!s.reveal) return -1;
+    for (let k = 0; k < steps.length; k++) {
+      const ms = steps[k].mark === undefined ? [] : ([] as number[]).concat(steps[k].mark as number);
+      if (ms.some((m) => m >= i)) return tS[k];
+    }
+    return 1e7;
+  };
 
   return (
     <>
@@ -687,8 +709,8 @@ export const ArrayScan: React.FC = () => {
         const out = i < lo - 0.5 || i > hi + 0.5;
         const isFound = found && marks.includes(i) && frame >= tS[cur] + 6;
         return (
-          <div key={i} style={{ position: "absolute", left: X0 + cw * i, width: cw, top: CY, height: CH, display: "flex", alignItems: "center", justifyContent: "center", opacity: prog(frame, tArr + i * 2 + 4, 6) }}>
-            <div style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: fitSize(v, cw - 16, Math.min(72, cw * 0.62), 26, 0.6), color: isFound ? colors.card : out ? colors.dim : colors.ink, opacity: out ? 0.55 : 1 }}>{v}</div>
+          <div key={i} style={{ position: "absolute", left: X0 + cw * i, width: cw, top: CY, height: CH, display: "flex", alignItems: "center", justifyContent: "center", opacity: s.reveal ? prog(frame, reached(i), 6) : prog(frame, tArr + i * 2 + 4, 6) }}>
+            <div style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: vSize, color: isFound ? colors.card : out ? colors.dim : colors.ink, opacity: out ? 0.55 : 1 }}>{v}</div>
           </div>
         );
       })}

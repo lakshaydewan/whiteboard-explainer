@@ -85,7 +85,9 @@ def say_fallback(text, mp3):
     return words
 
 
-def speak(text, voice, rate, mp3):
+def speak(text, voice, rate, mp3, fallback=True):
+    """Neural voice with retries. With fallback=False it returns (None, None) instead of
+    using the macOS voice, so the caller can try again later in the run."""
     last = None
     # Five tries, waiting 1, 2, 4 and 8 seconds between them: edge-tts often drops one request
     # in a long run, and the macOS voice sounds much worse, so it is worth waiting for.
@@ -97,6 +99,8 @@ def speak(text, voice, rate, mp3):
             print(f"  edge-tts attempt {attempt + 1} failed: {e}")
             if attempt < 4:
                 time.sleep(2 ** attempt)
+    if not fallback:
+        return None, None
     print(f"  falling back to macOS say ({last})")
     return say_fallback(text, mp3), "say"
 
@@ -264,7 +268,9 @@ def main():
     out_dir = ROOT / "out" / slug
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    scenes, engines = [], set()
+    # Pass 1 makes the audio. A scene whose neural voice fails five times is set aside and tried
+    # again after the others (edge-tts failures come in bursts), and only then falls back.
+    made, pending = {}, []
     for i, sc in enumerate(script["scenes"]):
         sid = f"s{i + 1:02}"
         tokens = sc["narration"].split()
@@ -282,9 +288,40 @@ def main():
             print(f"{sid} cached")
         else:
             print(f"{sid} speaking: {spoken[:70]}...")
-            boundaries, engine = speak(spoken, cfg["voice"], cfg["rate"], mp3)
+            boundaries, engine = speak(spoken, cfg["voice"], cfg["rate"], mp3, fallback=False)
+            if engine is None:
+                print(f"  {sid} set aside; it will be tried again after the other scenes")
+                pending.append((sid, spoken, key, mp3, meta))
+                continue
             boundaries = tighten(mp3, boundaries)
             meta.write_text(json.dumps({"key": key, "engine": engine, "boundaries": boundaries}))
+        made[sid] = (boundaries, engine)
+    for round_ in range(2):
+        if not pending:
+            break
+        print(f"Retrying {len(pending)} scene(s) with the neural voice after a 20 s pause: {', '.join(p[0] for p in pending)}")
+        time.sleep(20)
+        left = []
+        for sid, spoken, key, mp3, meta in pending:
+            last = round_ == 1
+            boundaries, engine = speak(spoken, cfg["voice"], cfg["rate"], mp3, fallback=last)
+            if engine is None:
+                left.append((sid, spoken, key, mp3, meta))
+                continue
+            boundaries = tighten(mp3, boundaries)
+            meta.write_text(json.dumps({"key": key, "engine": engine, "boundaries": boundaries}))
+            made[sid] = (boundaries, engine)
+        pending = left
+
+    # Pass 2 builds the timeline.
+    scenes, engines, fell_back = [], set(), []
+    for i, sc in enumerate(script["scenes"]):
+        sid = f"s{i + 1:02}"
+        tokens = sc["narration"].split()
+        mp3 = aud / f"{sid}.mp3"
+        boundaries, engine = made[sid]
+        if engine == "say":
+            fell_back.append(sid)
         engines.add(engine)
         dur = duration(mp3)
         words = align(tokens, pronounce, boundaries, dur)
@@ -336,8 +373,9 @@ def main():
     (pub / "timeline.json").write_text(json.dumps(timeline, indent=1))
     (out_dir / f"{slug}.srt").write_text(srt(pages))
     print(f"OK {len(scenes)} scenes, {total / FPS:.1f} s, voice {cfg['voice']} via {', '.join(sorted(engines))}")
-    if "say" in engines:
-        print("WARN some scenes used the offline macOS voice; re-run when online for the neural voice")
+    print(f"OK length {total / FPS:.1f} s" + ("  WARN over 112 s: cut about %d words" % round((total / FPS - 110) * 2.9) if total / FPS > 112 else ""))
+    if fell_back:
+        print(f"WARN scenes {', '.join(fell_back)} used the offline macOS voice. Run build.sh again in a few minutes: only those scenes are regenerated")
 
 
 if __name__ == "__main__":

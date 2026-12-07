@@ -8,7 +8,7 @@ This guide is modelled on the creator whose reels this style comes from. Their r
 
 - 11 to 14 scenes. The validator allows 5 to 16.
 - 250 to 320 words of narration, which is 85 to 110 seconds at about 3 words per second (measured on rendered reels; the engine trims pauses). Teaching properly takes this long. Don't cut an explanation to save ten seconds; cut a scene that repeats another.
-- 14 to 32 words per scene, so the picture changes every 5 to 11 seconds. The validator warns above 36 words and rejects above 50: split long scenes into two pictures.
+- 14 to 32 words per scene, so the picture changes every 5 to 11 seconds. Do the sum before writing: 320 words over 13 scenes is about 24 words a scene, so plan short scenes from the start rather than cutting a 400-word draft. The validator warns above 36 words and rejects above 50: split long scenes into two pictures.
 - The hook is short: under 22 words, so the second scene starts within about 7 seconds.
 
 ## Teaching rules
@@ -112,7 +112,7 @@ Every element can have a `cue`, a word (or two-word phrase) from the same scene'
 - Cues are matched in order, each search starting after the previous match, so list elements in the order the narration mentions them. A repeated word ("pod", "pod", "pod") lines up one by one.
 - A cue only needs the start of a word: "refill" matches "refills".
 - Every cue must actually be in that scene's narration. The validator checks this.
-- The first element should appear in the first sentence. If the most important thing is mentioned late, either rewrite the narration to mention it early, or let it arrive late on purpose as a reveal.
+- The first element should appear in the first sentence. Until its cue word, the board is empty, and the storyboard cannot show that because it grabs each scene's last frame. The validator warns when the first cue comes after 30% of the narration.
 - Elements without a cue are spread evenly over the first three quarters of the scene, which is fine for minor items.
 
 ## Choosing scene types
@@ -126,6 +126,8 @@ Match the shape of the idea, and avoid the same type twice in a row (two `array`
 | A limited supply that gets used up: tokens, connections, threads, quota | `bucket` (`spend` refills from a tap, `borrow` returns after use) |
 | A number climbing toward or past a limit: load, memory, latency, cost | `meter` |
 | An algorithm narrowing down cells: binary search, two pointers, sliding window, hash buckets | `array` |
+| Things placed on a circle: a hash ring, servers taking turns | `ring` |
+| Comparing a few amounts: probabilities, shares, sizes | `bars` |
 | "X is ..." | `define` (with `icon`) |
 | "It's like ...": the everyday comparison, two or three pairs | `analogy` (right after `define`) |
 | A sequence: request path, pipeline, steps that hand off | `flow` |

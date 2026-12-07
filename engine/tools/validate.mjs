@@ -76,7 +76,7 @@ if (!doc.post || !Array.isArray(doc.post.hashtags) || doc.post.hashtags.length <
 // The glossary: every term a beginner might not know, with the plain words used to explain it.
 // Writing it forces the script to explain each buzzword before relying on it.
 if (!Array.isArray(doc.terms) || doc.terms.length === 0) warn("terms", 'list the jargon this video uses, like [{ "term": "partition", "plain": "one slice of a topic, stored on one server" }]. Every term must be explained in the narration the first time it is said');
-const TYPES = ["hook", "define", "stat", "list", "takeaway", "flow", "cluster", "cycle", "compare", "code", "bucket", "traffic", "meter", "screen", "uses", "analogy", "array"];
+const TYPES = ["hook", "define", "stat", "list", "takeaway", "flow", "cluster", "cycle", "compare", "code", "bucket", "traffic", "meter", "screen", "uses", "analogy", "array", "ring", "bars"];
 const scenes = doc.scenes;
 if (arr("scenes", scenes, 5, 16)) {
   if (!["hook", "stat", "define", "meter", "screen"].includes(scenes[0]?.type)) err("scenes[0]", "the first scene must be a hook, stat, meter, screen or define scene");
@@ -118,7 +118,7 @@ if (arr("scenes", scenes, 5, 16)) {
       const parts = cue.split(/\s+/).map(norm).filter(Boolean);
       return spoken.findIndex((_, k) => parts.every((p, j) => spoken[k + j] && spoken[k + j].startsWith(p)));
     };
-    if (["bucket", "traffic", "meter"].includes(s.type) && spoken.length) {
+    if (["bucket", "traffic", "meter", "array", "ring"].includes(s.type) && spoken.length) {
       for (const key of ["start", "burst", "down"]) {
         const at = cuePos(s.cues?.[key]);
         if (at >= 0 && at / spoken.length > 0.6) warn(`${w}.cues.${key}`, `"${s.cues[key]}" comes ${Math.round((at / spoken.length) * 100)}% of the way through the narration, so the motion has little time to play. Say it in the first 60%`);
@@ -154,8 +154,16 @@ if (arr("scenes", scenes, 5, 16)) {
       screen: [C.card, ...each(s.rows), C.status, C.note],
       uses: each(s.items),
       array: [C.array, ...each(s.steps), C.note],
+      ring: [C.ring, ...each(s.servers), ...each(s.keys), ...each(s.steps), C.note],
+      bars: [C.label, ...each(s.bars), C.pick, C.note],
       analogy: [...(Array.isArray(s.pairs) ? s.pairs.flatMap((p) => [p?.from?.cue, p?.to?.cue]) : []), C.note],
     }[s.type] || [];
+    // The first thing on the board appears on its cue word; until then the board is empty. Past about
+    // a quarter of the narration that is seconds of blank board, which the storyboard cannot show.
+    if (s.type !== "hook" && str(order[0]) && spoken.length) {
+      const at = cuePos(order[0]);
+      if (at >= 0 && at / spoken.length > 0.3) warn(w, `the first element's cue "${order[0]}" comes ${Math.round((at / spoken.length) * 100)}% of the way through the narration, so the board is empty until then. Cue it on a word in the first sentence`);
+    }
     let cursor = 0;
     for (const cue of order) {
       if (!str(cue)) continue;
@@ -177,7 +185,7 @@ if (arr("scenes", scenes, 5, 16)) {
         if (s.iconTone !== undefined && s.iconTone !== "bad") err(`${w}.iconTone`, 'must be "bad" (draws the icon red and crossed out) or left out');
         break;
       case "define":
-        text(`${w}.term`, s.term, 16);
+        text(`${w}.term`, s.term, 20);
         text(`${w}.definition`, s.definition, 110);
         if (s.examples !== undefined && arr(`${w}.examples`, s.examples, 1, 3)) s.examples.forEach((x, j) => text(`${w}.examples[${j}]`, itemText(x), 16));
         text(`${w}.analogy`, s.analogy, 70, { required: false });
@@ -299,6 +307,8 @@ if (arr("scenes", scenes, 5, 16)) {
         cueItems(s.targets, "targets");
         if (s.mode === "filter" && (C.down || C.up)) warn(w, 'cues.down and cues.up do nothing in "filter" mode');
         if (C.up && !C.down) warn(w, "cues.up needs a cues.down before it");
+        if (s.takeover !== undefined && (!Number.isInteger(s.takeover) || s.takeover < 1 || s.takeover >= (s.targets || []).length)) err(`${w}.takeover`, `must be the index of another target (1 to ${(s.targets || []).length - 1}) that takes the first target's whole share while it is down`);
+        if (s.takeover !== undefined && !C.down) warn(w, "takeover does nothing without cues.down");
         if (s.downAs !== undefined && !["cross", "cut"].includes(s.downAs)) err(`${w}.downAs`, 'must be "cross" (the first target gets a red cross) or "cut" (the line to it breaks)');
         // The first target must be on the board before it can go down, or the cross lands on an empty spot.
         if (C.down && s.targets?.[0]?.cue) {
@@ -376,6 +386,52 @@ if (arr("scenes", scenes, 5, 16)) {
         cueItems(s.steps, "steps");
         break;
       }
+      case "ring": {
+        const deg = (where, v) => (typeof v !== "number" || v < 0 || v >= 360) && err(where, "must be an angle from 0 to 359 (0 is the top, 90 the right, clockwise)");
+        if (arr(`${w}.servers`, s.servers, 1, 5))
+          s.servers.forEach((x, j) => {
+            text(`${w}.servers[${j}].label`, x?.label, 10);
+            deg(`${w}.servers[${j}].at`, x?.at);
+          });
+        if (arr(`${w}.keys`, s.keys, 1, 6))
+          s.keys.forEach((x, j) => {
+            text(`${w}.keys[${j}].label`, x?.label, 10);
+            deg(`${w}.keys[${j}].at`, x?.at);
+          });
+        const placed = [...(s.servers || []), ...(s.keys || []), ...((s.steps || []).map((x) => x?.add).filter(Boolean))].map((x) => x?.at).filter((x) => typeof x === "number").sort((a, b) => a - b);
+        for (let j = 1; j < placed.length; j++) if (placed[j] - placed[j - 1] < 22) { warn(w, `two things sit ${placed[j] - placed[j - 1]} degrees apart (at ${placed[j - 1]} and ${placed[j]}); keep 22 or more so their labels do not overlap`); break; }
+        if (s.steps !== undefined && arr(`${w}.steps`, s.steps, 1, 3))
+          s.steps.forEach((st, j) => {
+            const at = `${w}.steps[${j}]`;
+            if (!st || (!st.add && st.remove === undefined)) return err(at, 'needs "add": { "label", "at" } or "remove": <server index>');
+            if (st.add) {
+              text(`${at}.add.label`, st.add.label, 10);
+              deg(`${at}.add.at`, st.add.at);
+            }
+            if (st.remove !== undefined && (!Number.isInteger(st.remove) || st.remove < 0)) err(`${at}.remove`, "must be a server index (0 is the first server)");
+            text(`${at}.say`, st.say, 34, { required: false });
+            if (!st.cue) warn(at, "add a cue so the change happens when the narration says it");
+          });
+        text(`${w}.note`, s.note, 60, { required: false });
+        cueItems(s.servers, "servers");
+        cueItems(s.keys, "keys");
+        cueItems(s.steps, "steps");
+        break;
+      }
+      case "bars": {
+        text(`${w}.label`, s.label, 40, { required: false });
+        if (arr(`${w}.bars`, s.bars, 2, 5))
+          s.bars.forEach((b, j) => {
+            text(`${w}.bars[${j}].label`, b?.label, b?.icon ? 10 : 14);
+            if (typeof b?.value !== "number" || b.value < 0) err(`${w}.bars[${j}].value`, "must be a number, 0 or more");
+            if (b?.tone !== undefined && !["accent", "bad"].includes(b.tone)) err(`${w}.bars[${j}].tone`, 'must be "accent" (blue) or "bad" (red)');
+          });
+        text(`${w}.unit`, s.unit, 4, { required: false });
+        if (s.pick !== undefined && (!Number.isInteger(s.pick) || s.pick < 0 || s.pick >= (s.bars || []).length)) err(`${w}.pick`, "must be the index of a bar");
+        text(`${w}.note`, s.note, 60, { required: false });
+        cueItems(s.bars, "bars");
+        break;
+      }
       case "meter":
         text(`${w}.label`, s.label, 40);
         if (typeof s.to !== "number") err(`${w}.to`, "must be a number (where the counter ends)");
@@ -413,16 +469,16 @@ if (arr("scenes", scenes, 5, 16)) {
       if (first < 0) warn(`terms[${j}]`, `"${t.term}" is never said in the narration; drop it from terms or explain it`);
     });
   }
-  const secs = spokenTotal / 3.0; // about 3 spoken words a second on rendered reels, scene gaps included
+  const secs = spokenTotal / 2.95; // about 2.95 spoken words a second on rendered reels (round 7: 320 words gave 106 to 112 s)
   if (total > 380) err("narration", `${total} words in total (about ${Math.round(secs)} s). Cut it to 250 to 320 words`);
-  else if (total > 320 || total < 200 || secs > 112) warn("narration", `${total} words in total (about ${Math.round(secs)} s spoken); aim for 250 to 320 words, 85 to 110 seconds`);
+  else if (total > 320 || total < 200 || secs > 113) warn("narration", `${total} words in total (about ${Math.round(secs)} s spoken); aim for 250 to 320 words, 85 to 110 seconds`);
   if (!scenes.some((x) => x.type === "screen")) warn("scenes", "no screen scene. Show the idea happening in a real product the viewer knows (references/writing.md, the arc steps 2 and 8)");
   if (!scenes.some((x) => x.type === "uses")) warn("scenes", "no uses scene. Before the takeaway, show 2 to 4 real products that use this and what for");
   if (scenes.filter((x) => x.type === "code").length > 1) warn("scenes", "more than one code scene; code is text on the board, so keep at most one and make the rest pictures");
   const last = scenes[scenes.length - 1];
   if (last?.type === "takeaway" && !last.recap) warn(`scenes[${scenes.length - 1}] (takeaway)`, 'add "recap": 2 to 4 icons that replay the story (problem, idea, result), so the ending is a picture too');
-  const moving = scenes.filter((x) => ["bucket", "traffic", "meter", "array"].includes(x.type)).length;
-  if (moving === 0) warn("scenes", "no animated scene (bucket, traffic, meter or array). Use at least one where the idea has moving parts; it is what makes the reel feel alive");
+  const moving = scenes.filter((x) => ["bucket", "traffic", "meter", "array", "ring"].includes(x.type)).length;
+  if (moving === 0) warn("scenes", "no animated scene (bucket, traffic, meter, array or ring). Use at least one where the idea has moving parts; it is what makes the reel feel alive");
   console.log(`narration: ${total} words, about ${Math.round(secs)} seconds`);
 }
 
