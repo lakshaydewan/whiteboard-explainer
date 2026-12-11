@@ -1,11 +1,12 @@
 import React from "react";
-import { interpolate, useCurrentFrame } from "remotion";
+import { Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { colors, fonts } from "../theme";
 import { Cuer, useScene } from "../ui/anim";
 import { FadeIn, Sfx } from "../ui/Board";
-import { Highlight, Sticky, WriteOn, fitSize, fitWord, textWidth } from "../ui/Marker";
-import { Canvas, DrawPath, Mark, SketchArrow, SketchEllipse, SketchRect } from "../ui/Sketch";
+import { Highlight, Sticky, WriteOn, fitSize } from "../ui/Marker";
+import { Canvas, Mark, SketchArrow, SketchEllipse, SketchRect } from "../ui/Sketch";
 import { Icon } from "../ui/Icons";
+import { DotText, dotTextWidth } from "../ui/DotText";
 
 type Cues = Record<string, string | undefined>;
 const useCuer = (count: number) => {
@@ -20,54 +21,54 @@ const asItems = (v: unknown): Item[] =>
   ((v ?? []) as (string | Item)[]).map((x) => (typeof x === "string" ? { text: x } : x));
 
 // CSS border that looks hand drawn, for HTML boxes.
+// Hairline card border (the old hand-drawn border). Ink becomes the dark grey hairline.
 export const handBorder = (color: string = colors.ink, w = 4): React.CSSProperties => ({
-  border: `${w}px solid ${color}`,
-  borderRadius: "255px 18px 225px 18px / 18px 225px 18px 255px",
+  border: `${w >= 5 ? 2 : 1.5}px solid ${color === colors.ink ? "#3A3A42" : color}`,
+  borderRadius: 26,
 });
+// Numbers are drawn in the dot-matrix face, words in Inter.
+export const isNumeric = (s: string) => /^[\s\d.,:%x×+~≈₹$<>/-]*\d[\s\d.,:%x×+~≈₹$kKmMbBsSl<>/-]*$/.test(s ?? "");
 
-// hook: one huge word or number circled in red, a red annotation, and a sticky note with the key fact.
+// hook: the big word or number as a dotted LED matrix with a blue shimmer, an optional company logo
+// above it, a small annotation pill, and a card with the key fact.
 export const Hook: React.FC = () => {
   const { scene } = useScene();
-  const s = scene as unknown as { big: string; annotation?: string; note?: string; icon?: string; iconTone?: "bad" };
+  const s = scene as unknown as { big: string; annotation?: string; note?: string; icon?: string; iconTone?: "bad"; logoFile?: string };
   const cues = cuesOf(scene);
   const c = useCuer(4);
-  // The hook's big word lands in the first half second, whatever the cue says: an empty opening loses viewers.
-  // The big word is on the board within 10 frames whatever its cue says, so its cue doesn't hold back later ones.
+  // The big word is on screen within 10 frames whatever its cue says: an empty opening loses viewers.
   const tBig = Math.min(c.at(cues.big, true), 10);
   const tAnn = c.at(cues.annotation);
   const tNote = c.at(cues.note);
   const tIcon = s.icon ? (cues.icon ? c.at(cues.icon, true) : Math.min(tNote, tBig + 24)) : -1;
-  const f = fitWord(s.big, 740, 330, 150);
-  const bw = Math.min(760, textWidth(s.big, f));
-  // Centred on the board so the red circle keeps clear of both edges.
-  const cx = 520;
-  const x0 = cx - bw / 2;
-  const cy = 30 + f * 0.52;
+  const logo = s.logoFile;
+  const top = logo ? 190 : 50;
+  const f = Math.round(Math.max(120, Math.min(250, 860 / Math.max(0.01, dotTextWidth(s.big, 100) / 100))));
+  const bigH = f * 1.08 + 3 * Math.round(f / 21);
+  const annY = top + bigH + 18;
+  const noteY = Math.max(annY + (s.annotation ? 110 : 30), 520);
   return (
     <>
-      <div style={{ position: "absolute", left: x0, top: 30 }}>
-        <WriteOn at={tBig} dur={12} style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: f, lineHeight: 1, letterSpacing: -f * 0.035, color: colors.blue, whiteSpace: "nowrap" }}>
-          {s.big}
-        </WriteOn>
-      </div>
-      <Canvas>
-        <SketchEllipse cx={cx} cy={cy} rx={bw * 0.6 + 26} ry={f * 0.5 + 44} at={tBig + 10} dur={16} color={colors.red} width={6} seed={4} />
-        {s.annotation ? (
-          <SketchArrow x1={560} y1={cy + f * 0.5 + 92} x2={Math.min(cx + bw * 0.5, 900)} y2={cy + f * 0.5 + 30} bend={-0.3} at={tAnn} color={colors.red} />
-        ) : null}
-      </Canvas>
-      {s.annotation ? (
-        <div style={{ position: "absolute", left: 90, top: cy + f * 0.5 + 64, width: 460, textAlign: "right" }}>
-          <WriteOn at={tAnn + 4} style={{ fontFamily: fonts.hand, fontWeight: 700, fontSize: 46, lineHeight: 1.15, color: colors.red, transform: "rotate(-3deg)" }}>
-            {s.annotation}
-          </WriteOn>
-        </div>
+      {logo ? (
+        <FadeIn at={0} style={{ position: "absolute", left: 0, right: 0, top: 0, display: "flex", justifyContent: "center" }}>
+          <Img src={staticFile(logo)} style={{ height: 150, maxWidth: 420, objectFit: "contain", filter: "drop-shadow(0 0 40px rgba(255,255,255,0.10))" }} />
+        </FadeIn>
       ) : null}
-      {/* iconTone "bad" draws the thing broken: red, crossed out a moment after it appears */}
-      {s.icon ? <Icon name={s.icon} x={46} y={480} size={270} at={tIcon} tone={s.iconTone === "bad" ? "red" : "ink"} crossAt={s.iconTone === "bad" ? tIcon + 12 : undefined} /> : null}
+      <div style={{ position: "absolute", left: 0, right: 0, top, display: "flex", justifyContent: "center" }}>
+        <DotText text={s.big} size={f} at={tBig} />
+      </div>
+      {s.annotation ? (
+        <FadeIn at={tAnn} style={{ position: "absolute", left: 0, right: 0, top: annY, display: "flex", justifyContent: "center" }}>
+          <div style={{ fontFamily: fonts.mono, fontSize: 28, color: colors.blueText, border: "1.5px solid rgba(90,169,255,0.4)", background: "rgba(47,143,255,0.08)", borderRadius: 999, padding: "12px 30px", whiteSpace: "nowrap" }}>
+            {s.annotation}
+          </div>
+        </FadeIn>
+      ) : null}
+      {/* iconTone "bad" draws the thing broken: dimmed and crossed out a moment after it appears */}
+      {s.icon ? <Icon name={s.icon} x={100} y={noteY + 4} size={180} at={tIcon} tone={s.iconTone === "bad" ? "red" : "ink"} crossAt={s.iconTone === "bad" ? tIcon + 12 : undefined} /> : null}
       {s.note ? (
         <>
-          <Sticky at={tNote} x={330} y={530} w={620} rotate={2.5} size={fitSize(s.note, 1300, 48, 36, 0.5)}>
+          <Sticky at={tNote} x={s.icon ? 320 : 170} y={noteY} w={s.icon ? 670 : 740} size={fitSize(s.note, 1300, 46, 36, 0.5)}>
             {s.note}
           </Sticky>
           <Sfx at={tNote} kind="pop" />
@@ -94,19 +95,13 @@ export const Define: React.FC = () => {
   // With examples and no analogy, the icon fills the lower right and the example chips stack beside it.
   const sideIcon = !!s.icon && ex.length > 0 && !s.analogy;
   const termW = s.icon && !bigIcon && !sideIcon ? 690 : 900;
-  const f = fitSize(s.term, termW, 150, 72, 0.6);
-  const tw = Math.min(termW, s.term.length * f * 0.6);
+  const f = Math.round(Math.max(72, Math.min(150, termW / Math.max(0.01, dotTextWidth(s.term, 100) / 100))));
   const anY = ex.length ? 600 : 525;
   return (
     <>
-      <div style={{ position: "absolute", left: 90, top: 20 }}>
-        <WriteOn at={tTerm} style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: f, lineHeight: 1, letterSpacing: -3, color: colors.blue, whiteSpace: "nowrap" }}>
-          {s.term}
-        </WriteOn>
+      <div style={{ position: "absolute", left: 90 - Math.round(f / 21) * 1.5, top: 10 }}>
+        <DotText text={s.term} size={f} at={tTerm} />
       </div>
-      <Canvas>
-        <DrawPath d={`M85 ${40 + f} Q ${90 + tw / 2} ${30 + f} ${100 + tw} ${44 + f}`} at={tTerm + 8} dur={10} color={colors.red} width={7} />
-      </Canvas>
       {s.icon && !bigIcon && !sideIcon ? <Icon name={s.icon} x={800} y={-14} size={215} at={tTerm + 4} tone="blue" /> : null}
       {sideIcon ? <Icon name={s.icon} x={700} y={500} size={280} at={tDef + 10} tone="blue" /> : null}
       {bigIcon ? <Icon name={s.icon} x={350} y={450} size={380} at={tDef + 10} tone="blue" /> : null}
@@ -163,22 +158,14 @@ export const Stat: React.FC = () => {
     const body = dec ? v.toFixed(dec) : Math.round(v).toLocaleString("en-US");
     shownValue = m[1] + (m[2].includes(",") || dec ? body : body.replace(/,/g, "")) + m[3];
   }
-  const f = fitSize(s.value, 900, 300, 140, 0.6);
-  const vw = Math.min(900, s.value.length * f * 0.6);
-  const x0 = 540 - vw / 2;
+  const f = Math.round(Math.max(130, Math.min(260, 880 / Math.max(0.01, dotTextWidth(s.value, 100) / 100))));
   return (
     <>
-      <div style={{ position: "absolute", left: 0, width: 1080, top: 10, textAlign: "center" }}>
-        <WriteOn at={tVal} dur={12} style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: f, lineHeight: 1, letterSpacing: -f * 0.035, color: colors.blue, whiteSpace: "nowrap" }}>
-          {shownValue}
-        </WriteOn>
+      <div style={{ position: "absolute", left: 0, width: 1080, top: 10, display: "flex", justifyContent: "center" }}>
+        <DotText text={shownValue} size={f} at={tVal} />
       </div>
-      <Canvas>
-        <DrawPath d={`M${x0 - 10} ${30 + f} Q 540 ${18 + f} ${x0 + vw + 10} ${32 + f}`} at={tVal + 10} dur={9} color={colors.red} width={7} />
-        <DrawPath d={`M${x0 + 20} ${52 + f} Q 540 ${42 + f} ${x0 + vw - 10} ${54 + f}`} at={tVal + 16} dur={9} color={colors.red} width={6} />
-      </Canvas>
-      <div style={{ position: "absolute", left: 90, width: 900, top: 90 + f }}>
-        <WriteOn at={tLab} style={{ fontFamily: fonts.hand, fontWeight: 700, fontSize: 52, lineHeight: 1.2, color: colors.ink, textAlign: "center" }}>
+      <div style={{ position: "absolute", left: 90, width: 900, top: 60 + f * 1.2 }}>
+        <WriteOn at={tLab} style={{ fontFamily: fonts.display, fontWeight: 500, fontSize: 46, lineHeight: 1.25, letterSpacing: -0.5, color: colors.dim, textAlign: "center" }}>
           {s.label}
         </WriteOn>
       </div>

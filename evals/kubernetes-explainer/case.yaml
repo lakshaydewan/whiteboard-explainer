@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: kubernetes-explainer
 expected_outcome: |
-  A finished vertical reel about Kubernetes with narration, captions, cuts timed to the voice, cover, SRT and post text, in the whiteboard style.
+  A finished vertical reel about Kubernetes with narration, captions, cuts timed to the voice, cover, SRT and post text, in the dark orb-and-dot style, with the mechanism shown as one continuous diagram.

@@ -140,7 +140,7 @@ export const Ring: React.FC = () => {
           <React.Fragment key={i}>
             <Icon name={sv.icon ?? "server"} x={pt(sv.at).x - 34} y={pt(sv.at).y - 34} size={68} at={sv.from} tone={frame >= sv.gone ? "red" : i >= servers.length ? "blue" : "ink"} />
             <div style={{ position: "absolute", left: labelAt(sv.at, 78).x - 110, top: labelAt(sv.at, 78).y - 26, width: 220, textAlign: "center", opacity: prog(frame, sv.from + 4, 8) }}>
-              <div style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: fitSize(sv.label, 220, 44, 28, 0.6), color: frame >= sv.gone ? colors.red : i >= servers.length ? colors.blue : colors.ink }}>{sv.label}</div>
+              <div style={{ fontFamily: fonts.display, fontWeight: 600, fontSize: fitSize(sv.label, 220, 44, 28, 0.6), color: frame >= sv.gone ? colors.red : i >= servers.length ? colors.blue : colors.ink }}>{sv.label}</div>
             </div>
           </React.Fragment>
         ) : null,
@@ -232,7 +232,7 @@ export const Bars: React.FC = () => {
               <div style={{ fontFamily: fonts.display, fontWeight: 700, fontSize: fitSize(b.label, iconic ? LW - 96 : LW - 10, 44, 26, 0.58), color: col, textAlign: "right" }}>{b.label}</div>
             </div>
             <div style={{ position: "absolute", left: BX + (BW * b.value * p) / max + 16, top: y, height: barH, display: "flex", alignItems: "center", opacity: prog(frame, tB[i], 6) }}>
-              <div style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: Math.min(52, barH * 0.7), color: col }}>{txt}</div>
+              <div style={{ fontFamily: fonts.display, fontWeight: 600, fontSize: Math.min(52, barH * 0.7), color: col }}>{txt}</div>
             </div>
             <Sfx at={tB[i]} kind="tick" volume={0.18} />
           </React.Fragment>

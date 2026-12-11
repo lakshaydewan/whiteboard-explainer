@@ -3,7 +3,7 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { colors, fonts, layout } from "../theme";
 import type { CaptionPage } from "../types";
 
-// Burned-in captions: 2 to 4 words at a time, with the spoken word highlighted.
+// Burned-in captions: 2 to 4 words at a time in white, the spoken word in blue.
 export const Captions: React.FC<{ pages: CaptionPage[] }> = ({ pages }) => {
   const frame = useCurrentFrame();
   const page = pages.find((p) => frame >= p.s && frame < p.e);
@@ -32,15 +32,16 @@ export const Captions: React.FC<{ pages: CaptionPage[] }> = ({ pages }) => {
               key={i}
               style={{
                 fontFamily: fonts.display,
-                fontWeight: 800,
-                fontSize: 62,
+                fontWeight: 600,
+                fontSize: 58,
                 lineHeight: 1.25,
-                letterSpacing: -1,
-                color: colors.ink,
-                padding: "0 9px",
-                borderRadius: 10,
-                background: active ? colors.highlight : "transparent",
-                transform: active ? "rotate(-1.5deg) scale(1.06)" : "none",
+                letterSpacing: -0.8,
+                color: active ? colors.blueText : "#FFFFFF",
+                padding: "0 8px",
+                borderRadius: 12,
+                background: page.dark ? "rgba(10,10,10,0.72)" : "transparent",
+                textShadow: "0 2px 18px rgba(0,0,0,0.85)",
+                transform: active ? "scale(1.05)" : "none",
               }}
             >
               {w.t}

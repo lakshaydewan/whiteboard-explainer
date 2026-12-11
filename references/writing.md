@@ -4,7 +4,63 @@ The reel teaches one idea to someone who has never seen it. The viewer is a smar
 
 This guide is modelled on the creator whose reels this style comes from. Their reels hook with stakes, build up from what the viewer already knows, name things only after showing them, carry one concrete scenario from start to finish, and end with where the idea is used.
 
-## Length
+## The format: Hinglish interview reels (default)
+
+This is the format the channel uses now. Plain English explainers got 34 and 68 views; the first Hinglish interview-hook reel got 1,329 on the same account. Follow every rule in this section. The teaching rules further down still apply to the middle of the reel; the English length and hook sections apply only when the person asks for an English reel.
+
+### Language and voice
+
+- **Hinglish**, spoken the way a senior friend talks: Hindi sentence structure, English tech words ("database ek row pe ek time pe ek hi update hone deta hai").
+- **The person makes the audio in ElevenLabs** (they used the voice "Anant - Natural & Clear Educator"). You write the transcript; they paste it, generate, and hand you the MP3. Do not generate the voice yourself unless they ask.
+- **The transcript for ElevenLabs** is in Devanagari for Hindi words and Latin script for English words, with emotion tags in square brackets before the phrase they colour: `[excited]`, `[serious]`, `[sarcastic]`, `[mischievously]`, `[curious]`, `[dramatic]`, `[calm]`, `[confident]`, `[whispers]`, `[normal]`, `[laughs]`, `[sighs]`, `[short pause]`, `[long pause]`. Save it as `transcript-elevenlabs.txt` in the video's channel folder and paste it in chat in a code block.
+- **Pace**: keep it fast and energetic. The person rejected a calmer, fully reworded version ("previous was better"). When they dislike one line, change only that line and resend the whole transcript.
+- **Speed** is not set in ElevenLabs (its slider tops out at 1.2 and barely changes the voice). `tools/audio.py prep` trims pauses and speeds the file to 1.2x afterwards.
+- **The script.json narration** is the same words in Roman Hinglish (`"Ruko ruko, helicopter ginne mein fail ho aur Meta ka 50 LPA interview yahi poochta hai"`), one written word per spoken word, so captions are readable and the build can match them to the audio.
+
+### Length
+
+- About 190 words of transcript. After `prep` at 1.2x that is 60 to 75 s of voice; with a 4 s clip lead-in the reel lands at 65 to 80 s.
+- If the audio comes out longer than 80 s, cut whole sentences from the MP3 (`tools/audio.py lines`, then `cut`): first a line that repeats the hook, then a definition the example already showed, then side points (payment edge cases, a recap of the scenario). Never speed past 1.3x.
+- **The picture changes every 3 to 6 seconds.** Plan 13 to 16 scenes, one or two sentences each. The build warns about any scene over 7 s. Retention was the second problem after the hook; still pictures lose viewers. Inside a stage run the picture changes without a cut, so a scene boundary there is cheap: split long stage scenes freely.
+
+### The first line has everything
+
+The opening line carries the whole pitch in about 5 seconds: **a roast of the viewer, a real number, the interview question and the concept's name.** Examples that the person approved:
+
+- "Ruko ruko.. Helicopter ginne mein fail ho, aur Meta ka 50 LPA interview yahi poochta hai: 10 lakh likes ek second mein, ginoge kaise?"
+- "Limo drift dekhne mein maza aa raha hai? Raat 2 baje yahi bakwaas reels dekh rahe ho, aur tumhara batchmate 35 LPA le gaya. Kyunki use pata tha interviewer ka ye sawaal: do servers ki ghadi 1 second alag ho, kaun pehle aaya? Jawab hai clock drift."
+- "Swiggy mein 43 lakh wali SDE-2 job ka interview tha. 90 minute ka round, aur interviewer poore round mein bas ek sawaal pe atka raha."
+
+Rules:
+
+1. **Career stakes, not news.** Name a company, a role and a package in LPA, or a batchmate who got the offer. The person rejected hooks built on YouTube or Cloudflare outages: the stakes must be the viewer's job.
+2. **Roast the viewer**, personally: wasting time on bakwaas reels at 2 AM, failing to count helicopters, a resume that says "scalable systems". Follow the jab with the real question in the same breath, so the anger turns into curiosity. Pure insults get "Not interested" taps.
+3. **Say it as sentences.** "Swiggy. SDE-2. 43 lakh ka package." sounded cringe; "Swiggy mein 43 lakh wali SDE-2 job ka interview tha" worked.
+4. **The question is concrete**, with a number: "10 lakh likes ek second mein", "500 log ek hi second mein Buy dabate hain", "do servers ki ghadi 1 second alag ho".
+5. **Then the template line** from the reference reels when it fits: "Faltu reels chhodo, 1 minute yahan dekh lo."
+6. **With a borrowed clip**, the line refers to the clip ("Helicopter ginne mein fail ho", "Limo drift dekhne mein maza aa raha hai?") so the cut feels like a reveal, not a switch. See `hook-stealing.md`.
+
+Show the person 3 to 5 hooks and stop until they pick one (SKILL.md, phase 1). Write nothing else before that.
+
+### The beats after the hook
+
+Each beat is one or two sentences and one scene:
+
+1. **The naive answer, mocked**: "Simple hai na? Database mein ek row, likes = likes + 1. Bas. Offer letter print karwa lo." (`[sarcastic]`)
+2. **Why it breaks, with numbers**: "Database ek row pe ek time pe ek hi update hone deta hai... 10 lakh log, ek row."
+3. **The turn**: "To interviewer ka answer kya hai?"
+4. **The fix, shown then named**: "Counter ko tod do... Isko bolte hain sharded counter."
+5. **The interviewer's next attack**: "Ab interviewer ka agla vaar: ..." and the better fix.
+6. **Where the viewer has seen it**: "Isliye viral reel pe likes ka number uchhalta hai."
+7. **The next question for the comments**: "Agla sawaal aapke liye: ... Comment mein batao. Aur aise interview sawaalon ke liye follow kar lo."
+
+Lines that recur on purpose across the series, so regular viewers feel the thread: "Database ek row pe ek time pe ek hi update hone deta hai", "jo wahan pehle pahuncha, wahi jeeta", "Ab interviewer ka agla vaar", "Agla sawaal aapke liye". A new reel can answer the previous reel's comment question.
+
+### Facts
+
+Package figures and "this company asks this" claims come from self-reported posts (LeetCode Discuss, levels.fyi). Phrase them as an interview story, check them with web search before the person records, and tell the person which claims you could not verify. Never invent a statistic like "90% log yahin reject hote hain"; it is the first thing commenters attack. Technical claims (row locks, NTP accuracy, Spanner's commit wait) must be textbook-correct.
+
+## Length (English reels)
 
 - 11 to 14 scenes. The validator allows 5 to 16.
 - 250 to 320 words of narration, which is 85 to 110 seconds at about 3 words per second (measured on rendered reels; the engine trims pauses). Teaching properly takes this long. Don't cut an explanation to save ten seconds; cut a scene that repeats another.
@@ -43,12 +99,12 @@ A beginner remembers the picture, not the sentence. A board of boxes with words 
 - **Give every thing an icon.** Each node in a `flow`, `cycle` or `traffic`, each group in a `cluster`, each side of a `compare`, each row of a `list`, each product in `uses`, the `hook` and the `define` term. The validator warns about every scene that has no picture.
 - **Draw the analogy.** Use the `analogy` scene to show the everyday thing beside the tech thing, pair by pair: a shipping container next to a Docker container, a recipe next to an image, a kitchen next to a server. This is often the scene viewers remember best.
 - **Pick the icon for the job the thing does, not its name.** A Docker image is a `file` (a recipe) or `layers`, a container is `container` or `box`, a registry is a `warehouse`, a log like Kafka is a `book` (a job queue is `queue`), a load balancer is `balance`, an API is `door` or `plug`. Never draw a logo; use the closest generic object.
-- **Show failure in red.** A crashed server, a lost message or a blocked user is an icon with a red cross (`tone: "bad"` on a node, `iconTone: "bad"` on the hook, `style: "cross"` on a list, `cues.down` on a traffic target). Keep red for problems: a screen note that is good news gets `noteTone: "good"`.
-- **Animate the claim.** If the narration says "every consumer gets every message", use `traffic` in `fanout` mode; if it says "the other servers take over", use `balance` with `cues.down`; if it says "it catches up", use `queue` with `down` and `up`. A picture that contradicts the voice is worse than none.
+- **Show failure with the x.** A crashed server, a lost message or a blocked user dims to grey and gets a white x badge (`"state": "down"` on a stage node, `tone: "bad"` on a node, `iconTone: "bad"` on the hook, `style: "cross"` on a list, `cues.down` on a traffic target). Keep it for problems: a screen note that is good news gets `noteTone: "good"`.
+- **Animate the claim.** In a stage run: "it crashes" is `state: "down"` on the word, "it hands them out in turns" is a `flow` to a list of servers, "it pings every server" is a `ping` flow, "one server becomes three" is three new servers with `from`. With the other types: if the narration says "every consumer gets every message", use `traffic` in `fanout` mode; if it says "the other servers take over", use `balance` with `cues.down`; if it says "it catches up", use `queue` with `down` and `up`. A picture that contradicts the voice is worse than none.
 - **At most one `code` scene.** Code is text. If the idea is "a Dockerfile lists the steps", a `flow` of icons (file, gear, box) teaches the same thing and stays visual. Keep `code` for a reel about a command or a config format, and keep it short.
 - **The takeaway recaps in pictures.** Its `recap` row draws the story in two to four icons ("bot floods", "token bucket", "site stays up") above the one or two checks.
 
-## Hooks
+## Hooks (English reels)
 
 The first sentence has to make the viewer need the answer. Open on stakes, never on a definition or "Today we'll learn". Patterns that work, with examples:
 
@@ -117,12 +173,13 @@ Every element can have a `cue`, a word (or two-word phrase) from the same scene'
 
 ## Choosing scene types
 
-Match the shape of the idea, and avoid the same type twice in a row (two `array` scenes in a row are fine when the second continues the walk). Whatever the type, give its things icons (see "Draw things, not words" above):
+Match the shape of the idea, and avoid the same type twice in a row, except for `stage` runs (that is the point of them) and `array` scenes that continue the walk. Whatever the type, give its things icons (see "Draw things, not words" above):
 
 | The idea is... | Use |
 |---|---|
-| A surprising number or word to open on | `hook` (or `stat`, or `meter` when the number climbs past a limit) |
-| Things moving through a system: requests, messages, packets, jobs | `traffic` (`balance` spreads them, `filter` drops some in red, `queue` lines them up) |
+| The mechanism: parts of a system and what happens between them over several steps (a crash, a fix, traffic, failover, replication, caching) | a run of 3 to 6 `stage` scenes. This is the default for the middle of the reel |
+| A surprising number or word to open on | `hook` (or `stat`, or `meter` when the number climbs past a limit, or a `stage` scene with a `stat`) |
+| Things moving through a system, as a single picture outside a stage run | `traffic` (`balance` spreads them, `filter` drops some in red, `queue` lines them up) |
 | A limited supply that gets used up: tokens, connections, threads, quota | `bucket` (`spend` refills from a tap, `borrow` returns after use) |
 | A number climbing toward or past a limit: load, memory, latency, cost | `meter` |
 | An algorithm narrowing down cells: binary search, two pointers, sliding window, hash buckets | `array` |

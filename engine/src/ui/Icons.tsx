@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import { useCurrentFrame } from "remotion";
 import { colors } from "../theme";
 import { prog } from "./anim";
@@ -386,12 +386,12 @@ export const ICONS: Record<string, Part[]> = {
 export const ICON_NAMES = Object.keys(ICONS);
 
 const FILLS: Record<Fill, string> = {
-  tint: "#DCE5FB",
-  blue: colors.blue,
-  yellow: colors.sticky,
-  red: colors.red,
-  redtint: "#FBDCD9",
-  white: "#FFFFFF",
+  tint: "rgba(236,236,240,0.06)",
+  blue: "rgba(47,143,255,0.55)",
+  yellow: "rgba(236,236,240,0.14)",
+  red: "rgba(142,142,147,0.22)",
+  redtint: "rgba(142,142,147,0.08)",
+  white: "#131316",
   ink: colors.ink,
 };
 
@@ -402,60 +402,80 @@ type IconProps = {
   size: number;
   at: number;
   tone?: "ink" | "blue" | "red";
-  // A red cross over the icon from this frame: the thing is down, failed or rejected.
+  // A white x badge over the icon from this frame: the thing is down, failed or rejected.
   crossAt?: number;
   // Draw fully at once (icon sheet).
   still?: boolean;
 };
 
 // An icon in its own absolutely positioned SVG, placed at (x, y) with its top-left corner.
-// Strokes keep the board's marker width whatever the size.
+// Outlines are lines of glowing dots that appear in order, then the dark fill fades in.
+// A "red" icon is the broken one: it dims, and crossAt puts a white x badge on it.
 export const Icon: React.FC<IconProps> = ({ name, x, y, size, at, tone = "ink", crossAt, still }) => {
   const current = useCurrentFrame();
   const frame = still ? 1e6 : current;
+  const uid = useId().replace(/:/g, "");
   const parts = name ? ICONS[name] : undefined;
   if (!parts || at < 0 || frame < at) return null;
-  const px = Math.max(3.2, Math.min(5.5, size * 0.05));
+  const px = Math.max(2.6, Math.min(4.2, size * 0.034));
   const sw = (px * 100) / size;
+  const gap = sw * 2.3;
   const main = tone === "blue" ? colors.blue : tone === "red" ? colors.red : colors.ink;
-  const pop = prog(frame, at, 8);
+  const pop = prog(frame, at, 10);
   const xc = crossAt !== undefined && crossAt >= 0 ? prog(frame, crossAt, 8) : 0;
+  const glow = tone === "blue" ? "rgba(47,143,255,0.55)" : "rgba(236,236,240,0.32)";
   return (
     <svg
       width={size}
       height={size}
       viewBox="-6 -6 112 112"
-      style={{ position: "absolute", left: x, top: y, overflow: "visible", transform: `scale(${0.9 + 0.1 * pop})`, transformOrigin: "50% 60%" }}
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        overflow: "visible",
+        transform: `scale(${0.92 + 0.08 * pop})`,
+        transformOrigin: "50% 60%",
+        opacity: tone === "red" ? 0.75 : 1,
+        filter: `drop-shadow(0 0 ${Math.max(2, size * 0.025)}px ${glow})`,
+      }}
     >
       {parts.map((p, i) => {
         const t0 = at + i * 3;
-        const draw = prog(frame, t0, 12);
+        const draw = prog(frame, t0, 14);
         if (draw <= 0) return null;
         const fillOn = prog(frame, t0 + 8, 10);
         const ink = p.ink === "none" ? "none" : p.ink === "blue" ? colors.blue : p.ink === "red" ? colors.red : p.ink === "ink" ? colors.ink : main;
+        const id = `i${uid}${i}`;
         return (
           <g key={i}>
+            {draw < 1 ? (
+              <defs>
+                <mask id={id} maskUnits="userSpaceOnUse" x={-50} y={-50} width={200} height={200}>
+                  <path d={p.d} fill="none" stroke="#fff" strokeWidth={sw * 4} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - draw} />
+                </mask>
+              </defs>
+            ) : null}
             {p.fill ? <path d={p.d} fill={FILLS[p.fill]} opacity={fillOn} stroke="none" /> : null}
             {ink !== "none" ? (
               <path
                 d={p.d}
                 fill="none"
                 stroke={ink}
-                strokeWidth={sw * (p.w ?? 1)}
+                strokeWidth={sw * Math.min(1.15, p.w ?? 1)}
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                pathLength={1}
-                strokeDasharray="1 1"
-                strokeDashoffset={1 - draw}
+                strokeDasharray={`0 ${gap}`}
+                mask={draw < 1 ? `url(#${id})` : undefined}
               />
             ) : null}
           </g>
         );
       })}
       {xc > 0 ? (
-        <g stroke={colors.red} strokeWidth={(7 * 100) / size} strokeLinecap="round" fill="none">
-          <path d="M8 8 L92 92" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - Math.min(1, xc * 2)} />
-          <path d="M92 8 L8 92" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - Math.max(0, xc * 2 - 1)} />
+        <g opacity={Math.min(1, xc * 1.6)} transform={`translate(50 50) scale(${0.5 + 0.5 * xc})`}>
+          <circle r={24} fill="#F2F2F4" />
+          <path d="M-9 -9 L9 9 M9 -9 L-9 9" stroke="#0A0A0A" strokeWidth={5} strokeLinecap="round" />
         </g>
       ) : null}
     </svg>

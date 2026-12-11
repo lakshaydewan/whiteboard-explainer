@@ -1,0 +1,638 @@
+{
+  "slug": "load-balancer",
+  "title": "One lakh users, one server",
+  "topic": "Load balancing",
+  "coverNote": "Asked in every system design round",
+  "terms": [
+    {
+      "term": "server",
+      "plain": "the computer that answers your app"
+    },
+    {
+      "term": "load balancer",
+      "plain": "a front desk that hands each request to a server"
+    },
+    {
+      "term": "round robin",
+      "plain": "taking turns: one, two, three, one again"
+    },
+    {
+      "term": "health check",
+      "plain": "a quick ping to see if a server is alive"
+    }
+  ],
+  "post": {
+    "caption": "One lakh users, one server, one crash. Here's how a load balancer spreads requests with round robin, and how health checks quietly route around a dead server. Save it for your next system design round.",
+    "hashtags": [
+      "#systemdesign",
+      "#loadbalancer",
+      "#backend",
+      "#softwareengineering",
+      "#codinginterview"
+    ]
+  },
+  "scenes": [
+    {
+      "type": "stage",
+      "title": "One lakh users, one server",
+      "narration": "Eight PM, sale day. One lakh people tap buy at the same second, and every single tap lands on one server.",
+      "nodes": [
+        {
+          "id": "shop",
+          "kind": "server",
+          "x": 82,
+          "y": 55,
+          "label": "one server",
+          "cue": "sale"
+        },
+        {
+          "id": "users",
+          "kind": "crowd",
+          "count": 24,
+          "x": 16,
+          "y": 55,
+          "label": "users",
+          "cue": "people"
+        }
+      ],
+      "links": [
+        {
+          "from": "users",
+          "to": "shop"
+        }
+      ],
+      "do": [
+        {
+          "cue": "lakh",
+          "stat": 100000,
+          "from": 1,
+          "unit": "users"
+        },
+        {
+          "cue": "tap buy",
+          "flow": {
+            "from": "users",
+            "to": "shop",
+            "rate": 7
+          }
+        }
+      ]
+    },
+    {
+      "type": "stage",
+      "title": "One server gives up",
+      "narration": "The server slows down. Pages take three seconds to load. Then it crashes, and nobody can buy anything.",
+      "nodes": [
+        {
+          "id": "users",
+          "kind": "crowd",
+          "count": 24,
+          "x": 16,
+          "y": 55,
+          "label": "users"
+        },
+        {
+          "id": "shop",
+          "kind": "server",
+          "x": 82,
+          "y": 55,
+          "label": "one server"
+        }
+      ],
+      "links": [
+        {
+          "from": "users",
+          "to": "shop"
+        }
+      ],
+      "do": [
+        {
+          "stat": 100000
+        },
+        {
+          "until": "crashes",
+          "flow": {
+            "from": "users",
+            "to": "shop",
+            "rate": 11
+          }
+        },
+        {
+          "cue": "slows",
+          "node": "shop",
+          "state": "busy"
+        },
+        {
+          "cue": "three seconds",
+          "chip": "latency 3,000 ms",
+          "near": "shop",
+          "side": "above"
+        },
+        {
+          "cue": "crashes",
+          "node": "shop",
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "stage",
+      "title": "Add more servers",
+      "narration": "The obvious fix is more servers. But how does each phone know which server to call?",
+      "nodes": [
+        {
+          "id": "users",
+          "kind": "crowd",
+          "count": 24,
+          "x": 16,
+          "y": 55,
+          "label": "users"
+        },
+        {
+          "id": "s1",
+          "kind": "server",
+          "x": 82,
+          "y": 28,
+          "label": "server 1",
+          "from": "shop",
+          "cue": "more"
+        },
+        {
+          "id": "s2",
+          "kind": "server",
+          "x": 82,
+          "y": 55,
+          "label": "server 2",
+          "from": "shop",
+          "cue": "servers"
+        },
+        {
+          "id": "s3",
+          "kind": "server",
+          "x": 82,
+          "y": 82,
+          "label": "server 3",
+          "from": "shop",
+          "cue": "but"
+        }
+      ],
+      "do": [
+        {
+          "cue": "which",
+          "chip": "which one?",
+          "near": "users",
+          "side": "above"
+        }
+      ]
+    },
+    {
+      "type": "stage",
+      "title": "Put a load balancer in front",
+      "narration": "So you put a load balancer in front. Every request hits it first, and it hands them out to the servers in turns.",
+      "nodes": [
+        {
+          "id": "users",
+          "kind": "crowd",
+          "count": 24,
+          "x": 16,
+          "y": 55,
+          "label": "users"
+        },
+        {
+          "id": "lb",
+          "kind": "orb",
+          "size": "lg",
+          "tone": "blue",
+          "x": 48,
+          "y": 55,
+          "label": "load balancer",
+          "cue": "load balancer"
+        },
+        {
+          "id": "s1",
+          "kind": "server",
+          "x": 82,
+          "y": 28,
+          "label": "server 1"
+        },
+        {
+          "id": "s2",
+          "kind": "server",
+          "x": 82,
+          "y": 55,
+          "label": "server 2"
+        },
+        {
+          "id": "s3",
+          "kind": "server",
+          "x": 82,
+          "y": 82,
+          "label": "server 3"
+        }
+      ],
+      "links": [
+        {
+          "from": "users",
+          "to": "lb"
+        },
+        {
+          "from": "lb",
+          "to": "s1"
+        },
+        {
+          "from": "lb",
+          "to": "s2"
+        },
+        {
+          "from": "lb",
+          "to": "s3"
+        }
+      ],
+      "do": [
+        {
+          "cue": "every request",
+          "flow": {
+            "from": "users",
+            "via": "lb",
+            "to": [
+              "s1",
+              "s2",
+              "s3"
+            ],
+            "rate": 5
+          }
+        },
+        {
+          "cue": "turns",
+          "chip": "round robin",
+          "near": "lb",
+          "side": "above"
+        }
+      ]
+    },
+    {
+      "type": "stage",
+      "title": "A third each",
+      "narration": "One lakh users split three ways is about thirty three thousand each. Every server stays fast.",
+      "focus": "s2",
+      "zoom": 1.06,
+      "nodes": [
+        {
+          "id": "users",
+          "kind": "crowd",
+          "count": 24,
+          "x": 16,
+          "y": 55,
+          "label": "users"
+        },
+        {
+          "id": "lb",
+          "kind": "orb",
+          "size": "lg",
+          "tone": "blue",
+          "x": 48,
+          "y": 55,
+          "label": "load balancer"
+        },
+        {
+          "id": "s1",
+          "kind": "server",
+          "x": 82,
+          "y": 28,
+          "label": "server 1"
+        },
+        {
+          "id": "s2",
+          "kind": "server",
+          "x": 82,
+          "y": 55,
+          "label": "server 2"
+        },
+        {
+          "id": "s3",
+          "kind": "server",
+          "x": 82,
+          "y": 82,
+          "label": "server 3"
+        }
+      ],
+      "links": [
+        {
+          "from": "users",
+          "to": "lb"
+        },
+        {
+          "from": "lb",
+          "to": "s1"
+        },
+        {
+          "from": "lb",
+          "to": "s2"
+        },
+        {
+          "from": "lb",
+          "to": "s3"
+        }
+      ],
+      "do": [
+        {
+          "flow": {
+            "from": "users",
+            "via": "lb",
+            "to": [
+              "s1",
+              "s2",
+              "s3"
+            ],
+            "rate": 5
+          }
+        },
+        {
+          "chip": "round robin",
+          "near": "lb",
+          "side": "above"
+        },
+        {
+          "cue": "thirty",
+          "stat": 33333,
+          "from": 100000,
+          "unit": "per server"
+        }
+      ]
+    },
+    {
+      "type": "screen",
+      "title": "Checkout stays fast",
+      "device": "phone",
+      "app": "ShopKart",
+      "narration": "On your phone, that means the sale page opens instantly and your order goes through in under a second.",
+      "rows": [
+        {
+          "text": "Sale is live",
+          "cue": "sale",
+          "icon": "store"
+        },
+        {
+          "text": "Page opened in 0.3 s",
+          "tone": "accent",
+          "cue": "instantly",
+          "icon": "phone"
+        },
+        {
+          "text": "Order placed",
+          "tone": "good",
+          "cue": "order",
+          "icon": "cart"
+        }
+      ],
+      "status": "Checkout in 0.8 s",
+      "statusTone": "good",
+      "cues": {
+        "card": "phone",
+        "status": "second"
+      }
+    },
+    {
+      "type": "stage",
+      "title": "What if one dies?",
+      "narration": "Now server two dies. The load balancer doesn't know, so every third request still goes to a dead server.",
+      "nodes": [
+        {
+          "id": "users",
+          "kind": "crowd",
+          "count": 24,
+          "x": 16,
+          "y": 55,
+          "label": "users"
+        },
+        {
+          "id": "lb",
+          "kind": "orb",
+          "size": "lg",
+          "tone": "blue",
+          "x": 48,
+          "y": 55,
+          "label": "load balancer"
+        },
+        {
+          "id": "s1",
+          "kind": "server",
+          "x": 82,
+          "y": 28,
+          "label": "server 1"
+        },
+        {
+          "id": "s2",
+          "kind": "server",
+          "x": 82,
+          "y": 55,
+          "label": "server 2"
+        },
+        {
+          "id": "s3",
+          "kind": "server",
+          "x": 82,
+          "y": 82,
+          "label": "server 3"
+        }
+      ],
+      "links": [
+        {
+          "from": "users",
+          "to": "lb"
+        },
+        {
+          "from": "lb",
+          "to": "s1"
+        },
+        {
+          "from": "lb",
+          "to": "s2"
+        },
+        {
+          "from": "lb",
+          "to": "s3"
+        }
+      ],
+      "do": [
+        {
+          "flow": {
+            "from": "users",
+            "via": "lb",
+            "to": [
+              "s1",
+              "s2",
+              "s3"
+            ],
+            "rate": 5,
+            "blind": true
+          }
+        },
+        {
+          "cue": "dies",
+          "node": "s2",
+          "state": "down"
+        },
+        {
+          "cue": "every third",
+          "chip": "1 in 3 lost",
+          "near": "s2",
+          "side": "below"
+        }
+      ]
+    },
+    {
+      "type": "stage",
+      "title": "Health checks",
+      "narration": "So it pings every server each second. Server two never answers, so the balancer skips it, and nobody notices the crash.",
+      "nodes": [
+        {
+          "id": "users",
+          "kind": "crowd",
+          "count": 24,
+          "x": 16,
+          "y": 55,
+          "label": "users"
+        },
+        {
+          "id": "lb",
+          "kind": "orb",
+          "size": "lg",
+          "tone": "blue",
+          "x": 48,
+          "y": 55,
+          "label": "load balancer"
+        },
+        {
+          "id": "s1",
+          "kind": "server",
+          "x": 82,
+          "y": 28,
+          "label": "server 1"
+        },
+        {
+          "id": "s2",
+          "kind": "server",
+          "x": 82,
+          "y": 55,
+          "label": "server 2"
+        },
+        {
+          "id": "s3",
+          "kind": "server",
+          "x": 82,
+          "y": 82,
+          "label": "server 3"
+        }
+      ],
+      "links": [
+        {
+          "from": "users",
+          "to": "lb"
+        },
+        {
+          "from": "lb",
+          "to": "s1"
+        },
+        {
+          "from": "lb",
+          "to": "s2"
+        },
+        {
+          "from": "lb",
+          "to": "s3"
+        }
+      ],
+      "do": [
+        {
+          "flow": {
+            "from": "users",
+            "via": "lb",
+            "to": [
+              "s1",
+              "s2",
+              "s3"
+            ],
+            "rate": 5
+          }
+        },
+        {
+          "cue": "pings",
+          "flow": {
+            "from": "lb",
+            "to": [
+              "s1",
+              "s2",
+              "s3"
+            ],
+            "rate": 3,
+            "ping": true
+          }
+        },
+        {
+          "cue": "never",
+          "chip": "no reply",
+          "near": "s2",
+          "side": "below"
+        },
+        {
+          "cue": "skips",
+          "link": "lb>s2",
+          "state": "broken"
+        }
+      ]
+    },
+    {
+      "type": "uses",
+      "title": "Where you've met it",
+      "narration": "AWS load balancers run health checks on every server. Nginx uses round robin by default. A Kubernetes service spreads traffic across pods.",
+      "items": [
+        {
+          "name": "AWS ELB",
+          "use": "health checks every target",
+          "cue": "aws",
+          "icon": "cloud"
+        },
+        {
+          "name": "Nginx",
+          "use": "round robin by default",
+          "cue": "nginx",
+          "icon": "server"
+        },
+        {
+          "name": "Kubernetes",
+          "use": "a service spreads traffic",
+          "cue": "kubernetes",
+          "icon": "ship"
+        }
+      ]
+    },
+    {
+      "type": "takeaway",
+      "title": "Say this in the interview",
+      "narration": "A load balancer spreads requests across servers, and health checks stop traffic to a dead one. But the balancer itself can fail, so how would you fix that?",
+      "line": "A load balancer spreads requests across servers, and health checks skip a dead one.",
+      "key": "The balancer itself can fail.",
+      "cta": "How to fix that? Comment",
+      "cues": {
+        "line": "load",
+        "key": "itself",
+        "cta": "how"
+      },
+      "recap": [
+        {
+          "icon": "users",
+          "label": "1 lakh users"
+        },
+        {
+          "icon": "balance",
+          "label": "load balancer"
+        },
+        {
+          "icon": "rocket",
+          "label": "no crash"
+        }
+      ]
+    }
+  ]
+}

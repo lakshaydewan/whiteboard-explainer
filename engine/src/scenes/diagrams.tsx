@@ -176,7 +176,7 @@ export const Cluster: React.FC = () => {
               <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 14 }}>
                 {items.map((t, k) => (
                   <FadeIn key={k} at={tg[i] + 12 + k * 4}>
-                    <div style={{ ...handBorder(colors.ink, 3), padding: t.icon ? "6px 18px 6px 12px" : "6px 20px", display: "flex", alignItems: "center", gap: 8, fontFamily: fonts.hand, fontWeight: 700, fontSize: chip, color: colors.ink, background: "#FFFFFF", position: "relative" }}>
+                    <div style={{ ...handBorder(colors.ink, 3), padding: t.icon ? "6px 18px 6px 12px" : "6px 20px", display: "flex", alignItems: "center", gap: 8, fontFamily: fonts.hand, fontWeight: 700, fontSize: chip, color: colors.ink, background: colors.card, position: "relative" }}>
                       {t.icon ? (
                         <div style={{ width: 50, height: 50, position: "relative", flex: "none" }}>
                           <Icon name={t.icon} x={0} y={0} size={50} at={tg[i] + 12 + k * 4} />
@@ -302,7 +302,7 @@ export const Compare: React.FC = () => {
       <>
         {side.icon ? <Icon name={side.icon} x={x + 105} y={-10} size={195} at={t} tone={tone === "good" ? "blue" : tone === "bad" ? "red" : "ink"} /> : null}
         <div style={{ position: "absolute", left: x, top: 10 + oy, width: 430 }}>
-          <WriteOn at={t} style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: fitSize(side.title, 430, 60, 40, 0.55), letterSpacing: -1.5, color: accent }}>
+          <WriteOn at={t} style={{ fontFamily: fonts.display, fontWeight: 600, fontSize: fitSize(side.title, 430, 60, 40, 0.55), letterSpacing: -1.5, color: accent }}>
             {side.title}
           </WriteOn>
         </div>

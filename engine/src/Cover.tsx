@@ -3,73 +3,99 @@ import { AbsoluteFill } from "remotion";
 import { colors, fonts } from "./theme";
 import type { Timeline } from "./types";
 import { BoardBg } from "./ui/Board";
-import { Icon } from "./ui/Icons";
-import { fitSize, fitWord, keepUnits, textWidth } from "./ui/Marker";
-import { sketchEllipseD } from "./ui/Sketch";
+import { keepUnits } from "./ui/Marker";
+import { isNumeric } from "./scenes/basic";
+import { DotText, dotTextWidth } from "./ui/DotText";
 
-// Reel cover: the title, the hook's big word circled in red, the hook's icon and a sticky note.
+// Reel cover: a big dotted orb, the title, and the hook's number in the dot-matrix face.
 // Everything sits inside the middle 1080x1440 so the 3:4 profile-grid crop keeps it.
+const GOLD = Math.PI * (3 - Math.sqrt(5));
+const OrbArt: React.FC<{ cx: number; cy: number; R: number }> = ({ cx, cy, R }) => {
+  const n = 520;
+  const dots: React.ReactNode[] = [];
+  const ct = Math.cos(0.38);
+  const st = Math.sin(0.38);
+  for (let i = 0; i < n; i++) {
+    const y0 = 1 - ((i + 0.5) / n) * 2;
+    const rad = Math.sqrt(1 - y0 * y0);
+    const x0 = Math.cos(GOLD * i + 0.6) * rad;
+    const z0 = Math.sin(GOLD * i + 0.6) * rad;
+    const y2 = y0 * ct - z0 * st;
+    const depth = (y0 * st + z0 * ct + 1) / 2;
+    dots.push(<circle key={i} cx={cx + x0 * R} cy={cy + y2 * R} r={1.4 + 2.4 * depth} fill={depth > 0.55 ? "#7DB8FF" : colors.blue} opacity={0.15 + 0.85 * depth} />);
+  }
+  const ring: React.ReactNode[] = [];
+  for (let i = 0; i < 260; i++) {
+    const a = (i * 2.399) % (Math.PI * 2);
+    const rr = R + 30 + ((i * 37) % 160);
+    const ex = Math.cos(a) * rr;
+    const ey = Math.sin(a) * rr * 0.42;
+    ring.push(<circle key={`r${i}`} cx={cx + ex * 0.95 + ey * 0.31} cy={cy - ex * 0.31 + ey * 0.95} r={1.3} fill="#ECECF0" opacity={0.08 + ((i * 13) % 20) / 100} />);
+  }
+  return (
+    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, filter: "drop-shadow(0 0 6px rgba(47,143,255,0.45))" }}>
+      {ring}
+      {dots}
+    </svg>
+  );
+};
+
 export const Cover: React.FC<Timeline> = (t) => {
-  const first = t.scenes[0] ?? {};
-  const big = String((first.big ?? first.value ?? first.term ?? "") as string);
-  const size = fitSize(t.title, 900, 140, 92, 0.52, t.title.length > 16 ? 3 : 2);
-  const bf = big ? fitWord(big, 640, 230, 110) : 0;
-  const bw = Math.min(660, textWidth(big, bf));
-  // The sticky sits under the circled word, never on top of it.
-  const noteTop = big ? 40 + bf * 1.02 + 70 : 20;
-  // The hook's picture (or the first one in the reel) sits left of the sticky, so the grid shows a drawing too.
-  const icon = [first, ...t.scenes].map((s) => s.icon).find((v): v is string => typeof v === "string" && v.length > 0);
+  const first = t.scenes.find((s) => s.type !== "clip") ?? t.scenes[0] ?? {};
+  const big = String((first.big ?? first.value ?? "") as string);
+  const num = big && isNumeric(big);
+  // The title in the dotted LED face, broken into two balanced lines when it is long.
+  const title = keepUnits(t.title);
+  const words = title.split(" ");
+  let lines = title;
+  if (title.length > 14 && words.length > 1) {
+    let best = 1e9;
+    for (let k = 1; k < words.length; k++) {
+      const a = words.slice(0, k).join(" ");
+      const b = words.slice(k).join(" ");
+      const d = Math.abs(dotTextWidth(a, 100) - dotTextWidth(b, 100));
+      if (d < best) { best = d; lines = `${a}\n${b}`; }
+    }
+  }
+  const size = Math.round(Math.max(70, Math.min(150, 900 / Math.max(0.01, dotTextWidth(lines, 100) / 100))));
+  const bf = num ? Math.round(Math.max(110, Math.min(220, 760 / Math.max(0.01, dotTextWidth(big, 100) / 100)))) : 0;
   return (
     <AbsoluteFill>
       <BoardBg />
-      <AbsoluteFill style={{ padding: "300px 90px 0", boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontFamily: fonts.hand, fontWeight: 700, fontSize: 40, color: colors.dim }}>{t.handle}</div>
-          {t.topic ? (
-            <div style={{ fontFamily: fonts.hand, fontWeight: 700, fontSize: 40, color: colors.blue, border: `4px solid ${colors.blue}`, borderRadius: 14, padding: "4px 22px", transform: "rotate(-2deg)" }}>{t.topic}</div>
-          ) : null}
+      <OrbArt cx={540} cy={num ? 1120 : 1040} R={190} />
+      <AbsoluteFill style={{ padding: "290px 90px 0", boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
+        <div style={{ display: "flex", gap: 18, alignItems: "center", fontFamily: fonts.mono, fontSize: 30, color: colors.dim }}>
+          <span>{t.handle}</span>
+          {t.topic ? <span style={{ color: colors.blueText, border: `1.5px solid ${colors.blue}`, borderRadius: 999, padding: "6px 22px" }}>{t.topic}</span> : null}
         </div>
-        <div style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: size, lineHeight: 0.95, letterSpacing: -4, color: colors.ink, marginTop: 18, textWrap: "balance" }}>
-          {keepUnits(t.title)}
-        </div>
-        <svg width={700} height={40} style={{ marginTop: 26, overflow: "visible" }}>
-          <path d="M4 22 Q 300 6 660 26" fill="none" stroke={colors.red} strokeWidth={9} strokeLinecap="round" />
-        </svg>
-        <div style={{ position: "relative", height: 560, marginTop: 50 }}>
-          {big ? (
-            <>
-              <div style={{ position: "absolute", left: 40, top: 40, fontFamily: fonts.display, fontWeight: 800, fontSize: bf, lineHeight: 1, letterSpacing: -bf * 0.035, color: colors.blue, whiteSpace: "nowrap" }}>
-                {big}
-              </div>
-              <svg width={900} height={420} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-                <path d={sketchEllipseD(40 + bw / 2, 40 + bf * 0.52, bw * 0.6 + 26, bf * 0.5 + 40, 4)} fill="none" stroke={colors.red} strokeWidth={7} strokeLinecap="round" />
-              </svg>
-            </>
-          ) : null}
-          {icon ? <Icon name={icon} x={10} y={noteTop - 20} size={330} at={0} still tone={first.iconTone === "bad" && first.icon === icon ? "red" : "ink"} crossAt={first.iconTone === "bad" && first.icon === icon ? 0 : undefined} /> : null}
-          {t.coverNote ? (
-            <div
-              style={{
-                position: "absolute",
-                right: 0,
-                top: noteTop,
-                width: 460,
-                background: colors.sticky,
-                padding: "34px 38px",
-                transform: "rotate(4deg)",
-                boxShadow: "0 18px 30px rgba(24,32,44,0.16)",
-                fontFamily: fonts.hand,
-                fontWeight: 700,
-                fontSize: 44,
-                lineHeight: 1.2,
-                color: colors.ink,
-              }}
-            >
-              {t.coverNote}
-            </div>
-          ) : null}
-        </div>
+        <DotText text={lines} size={size} at={-60} shimmer={false} style={{ marginTop: 30 }} />
+        {num ? <DotText text={big} size={bf} at={-60} tone="blue" shimmer={false} style={{ marginTop: 24 }} /> : null}
       </AbsoluteFill>
+      {t.coverNote ? (
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            transform: "translateX(-50%)",
+            width: "max-content",
+            maxWidth: 900,
+            top: 1390,
+            textAlign: "center",
+            textWrap: "balance",
+            background: colors.card,
+            border: `1.5px solid ${colors.grid}`,
+            borderRadius: 30,
+            padding: "28px 34px",
+            fontFamily: fonts.display,
+            fontWeight: 500,
+            fontSize: 40,
+            lineHeight: 1.25,
+            color: colors.ink,
+          }}
+        >
+          {t.coverNote}
+        </div>
+      ) : null}
     </AbsoluteFill>
   );
 };

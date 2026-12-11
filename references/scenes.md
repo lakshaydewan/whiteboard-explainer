@@ -3,19 +3,23 @@
 ## Contents
 - Top-level fields
 - Fields every scene has
+- stage (the main diagram; runs of stage scenes play as one shot)
 - hook, define, stat, list, takeaway
 - flow, cluster, cycle, compare, code
 - Animated: bucket, traffic, meter, array, ring
 - Charts: bars
 - Real world: screen, uses, analogy
+- Video: clip (a borrowed hook, callbacks)
 - Icons
 - Limits at a glance
 
-`examples/rate-limiting.json` renders cleanly and shows the animated types next to the static ones. When in doubt, copy the shape from there.
+`examples/load-balancer.json` shows the main pattern: one run of stage scenes that tells the mechanism, then a screen, uses and takeaway. `examples/rate-limiting.json` shows the older animated types next to the static ones. When in doubt, copy the shape from these.
 
-**Draw things, not names.** Almost every scene type takes `icon` fields: hand-drawn pictures (a laptop, a server rack, a database cylinder, a shipping container, a bouncer) that draw on like a marker. A box that says "Server" is a label; a server rack with "Server" beside it is a picture the viewer recognises before they read. Give every node, side, item and number an icon where one fits, and see the Icons section at the end for the list. The validator warns about scenes that are only words.
+The look is dark, with dotted outlines, glowing dot spheres and particles. Older field docs below still use the whiteboard words for tones: "red" means the problem tone, which draws the thing dim grey with a white x badge; "highlighted" means a blue selection swipe behind the text; a "sticky note" is a dark rounded card. The fields work as described.
 
-Orbs (marker dots) are how the board shows things moving. `bucket` and `traffic` are built on them, `flow` arrows and `cycle` loops carry them once drawn, and `stat` and `meter` numbers count up. Animated scenes run for the whole scene, so they never look finished and still.
+**Draw things, not names.** Almost every scene type takes `icon` fields: dotted line pictures (a laptop, a server rack, a database cylinder, a shipping container, a bouncer) that draw on dot by dot. A box that says "Server" is a label; a server rack with "Server" beside it is a picture the viewer recognises before they read. Give every node, side, item and number an icon where one fits, and see the Icons section at the end for the list. The validator warns about scenes that are only words.
+
+Moving dots are how the reel shows things moving. In `stage` scenes they are glowing packets on curved links. `bucket` and `traffic` are built on them, `flow` arrows and `cycle` loops carry them once drawn, and `stat` and `meter` numbers count up. Animated scenes run for the whole scene, so they never look finished and still.
 
 Elements draw in the order their cue keys are listed for each type below, and each cue is searched for after the previous one. Pick cue words that are spoken in that same order; the validator warns when one is not.
 
@@ -48,24 +52,92 @@ Elements draw in the order their cue keys are listed for each type below, and ea
 | post.hashtags | yes | 3 to 12 | with the `#` |
 | terms | yes (warns) | | the glossary: every term a beginner might not know, with the plain words the narration uses to explain it. Each `term` must be said in the narration |
 | pronounce | no | | spoken replacements, captions keep the written word |
+| audio | no | absolute path | a voiceover the person made (ElevenLabs). The build matches each scene's narration to it and cuts it per scene; edge-tts is not used. Narration must be the spoken words, in order |
 | voice, rate, handle, music | no | | override `config.json` for this video only |
 
 ## Fields every scene has
 
 | Field | Limit | Notes |
 |---|---|---|
-| type | one of the nineteen below | |
+| type | one of the twenty below | |
 | title | 3 to 34 chars, aim for 26 or fewer | headline at the top |
 | narration | 6 to 55 words | spoken and captioned; no dashes, brackets or markdown |
 | cues | object | for single elements: `{ "big": "word" }`. Array items carry their own `cue` |
 
-The first scene must be `hook`, `stat`, `meter` or `screen` (`define` is also accepted, but opening on a definition rarely hooks anyone). The last must be `takeaway`.
+The first scene must be `clip`, `stage`, `hook`, `stat`, `meter` or `screen` (`define` is also accepted, but opening on a definition rarely hooks anyone). The last must be `takeaway`, optionally followed by one `clip` callback.
 
 ---
 
+## stage
+
+A living diagram of dots: glowing dot spheres, server racks, databases, crowds of users and boxes, joined by dotted curved links that packets fly along. **Consecutive stage scenes play as one continuous shot.** A node that keeps its `id` (and `kind`) from the previous stage scene stays on screen: it glides to its new `x`, `y` and keeps its state. A node that is gone dissolves into dust. A new node assembles from scattered particles, or flies out of an existing node when it has `from`. Only the title and captions change at the boundary; the camera keeps drifting. Use a run of 3 to 6 stage scenes for the core mechanism: the problem, the fix arriving, the fix working, a failure, the recovery. The validator warns when a reel's longest stage run is shorter than 3.
+
+```json
+{
+  "type": "stage",
+  "title": "Put a load balancer in front",
+  "narration": "So you put a load balancer in front. Every request hits it first, and it hands them out to the servers in turns.",
+  "nodes": [
+    { "id": "users", "kind": "crowd", "count": 24, "x": 16, "y": 55, "label": "users" },
+    { "id": "lb", "kind": "orb", "size": "lg", "tone": "blue", "x": 48, "y": 55, "label": "load balancer", "cue": "load balancer" },
+    { "id": "s1", "kind": "server", "x": 82, "y": 28, "label": "server 1" },
+    { "id": "s2", "kind": "server", "x": 82, "y": 55, "label": "server 2" },
+    { "id": "s3", "kind": "server", "x": 82, "y": 82, "label": "server 3" }
+  ],
+  "links": [
+    { "from": "users", "to": "lb" },
+    { "from": "lb", "to": "s1" }, { "from": "lb", "to": "s2" }, { "from": "lb", "to": "s3" }
+  ],
+  "do": [
+    { "cue": "every request", "flow": { "from": "users", "via": "lb", "to": ["s1", "s2", "s3"], "rate": 5 } },
+    { "cue": "turns", "chip": "round robin", "near": "lb", "side": "above" }
+  ]
+}
+```
+
+**Nodes** (1 to 8, unique `id`s). `x` and `y` are percent of the stage, which runs from y 590 to 1340 px under the title and the number row: x 16 is the left column, 48 the middle, 82 the right; y 28, 55 and 82 are three rows. `kind`:
+
+| kind | picture | size on screen |
+|---|---|---|
+| `orb` | a turning sphere of dots, the star of the diagram. `"style": "rings"` draws it as concentric rings of streaming dots instead. `"tone": "blue"` on the one thing to look at (a load balancer, a cache, a leader) | radius 34, 56 or 80 px |
+| `crowd` | `count` small dot spheres in a grid (2 to 30, default 12): users, clients, devices | about 62 px per column |
+| `server` | a rack of three glassy units with blinking LEDs; the LEDs go dark when it is `down` | 180 x 132 px |
+| `db` | a database: stacked rings of streaming dots with a filled top. A blue band runs down it each time a packet arrives (a write landing) | 148 x 202 px |
+| `cube` | a turning cube of dots: a cache, a container, a block of memory | 146, 188 or 243 px |
+| `user` | one person: a turning sphere head over shoulder arcs. Use `crowd` for many | 75, 100 or 131 px wide |
+| `grid` | a square of `count` x `count` dots (4 to 14, default 8): a population, a disk, a heatmap. `active` grows a blue patch from the middle | 18, 24 or 30 px per cell |
+| `signal` | wifi arcs that light up from the inside out: a broadcast, a network, a push | 108, 146 or 185 px wide |
+| `rings` | concentric dotted rings turning in opposite directions: a load balancer, a hub, a connection pool | radius 32, 44 or 58 px |
+| `cloud` | a dotted cloud outline: the internet, a cloud provider, a region | 156, 202 or 258 px wide |
+| `pipe` | a pill with `count` glowing messages streaming through it (2 to 10, default 5): a stream, a topic, a pipeline that never stops | 240, 320 or 420 px wide |
+| `box` | a dotted rounded box with `text` inside (up to 22 chars): an API, a worker, anything without its own picture | 170 to 320 px wide |
+| `phone` | a dotted phone; a feed scrolls on its screen, or it shows `text` (up to 14 chars) | 124 x 228 px |
+| `queue` | a dotted pill of `count` slots (3 to 12) that fill with `fill` actions, for "how full is the queue" | about 30 px per slot |
+
+`size` (`sm`, `md` default, `lg`) sets the three sizes in the right column; server, db, box, phone and queue have one size. Pick the kind by what the thing is: a cache is a `cube`, a balancer is `rings` or a blue `orb`, a database is `db`, people are `user` or `crowd`, a stream is `pipe`. The shapes are drawn by `engine/src/ui/dots`.
+
+`label` (up to 18 chars) is a mono caption under the node. `cue` makes a new node appear on that word; with no cue it is there from the start. A node that stays from the previous scene ignores `cue`. `from` names a node (in this or the previous stage scene) that the new node flies out of: one server splitting into three, a leader spawning replicas. `state` sets the starting state.
+
+**Links** join two nodes with a dotted curve: `{ "from", "to", "cue" }`. Add `"state": "broken"` for a cut link. A link glows blue while packets use it.
+
+**Actions** (`do`, in narration order; each needs exactly one of these). `cue` starts it; leave the cue out to have it running from the start, which is how you continue a flow or keep a chip from the previous scene. `until` (a word) ends a flow or hides a chip.
+
+- `flow`: packets travel `from` a node `to` a node or a list of nodes, optionally `via` a middle node. A list takes turns (round robin) and skips targets that are `down`; add `"blind": true` to keep sending to a dead target, so its packets are lost (a balancer with no health checks). `rate` is packets a second (0.5 to 12, default 3). `"back": true` sends a white reply back after each packet. `"ping": true` draws small white pings with replies, for health checks and heartbeats. A flow stops just before the scene ends unless the next scene repeats it.
+- `node` + `state`: `down` dims the node and gives it a white x badge (packets to it are dropped); `busy` makes it shake and flicker (overloaded); `active` lights it blue; `dim` greys it out; `ok` brings it back.
+- `link` + `state`: `"link": "lb>s2"` with `"state": "broken"` cuts that link, `"ok"` mends it.
+- `chip` + `near` (+ `side` `above` or `below`): a small mono tag next to a node, up to 24 chars ("round robin", "latency 3,000 ms", "no reply"). Repeat it without a cue in the next scene to keep it.
+- `stat`: a big dot-matrix number over the diagram that counts from `from` (or the last stat) to `stat`, with an optional `unit` up to 10 chars. Indian grouping (1,00,000). It is drawn in the dotted LED face with a blue shimmer, in its own row under the title, so it never covers a node. Repeat it without a cue in the next scene to keep it on screen.
+- `queue` + `fill`: fill that many slots of a queue node, animated.
+
+**Camera.** `focus` (a node id) leans the camera toward that node and `zoom` (0.85 to 1.3) moves it in; both ease over about 1.3 s from the previous scene's camera. Use them on the scene where one node is the point ("server two dies").
+
+**How to plan a run.** Write all the stage scenes of the run together. Copy the node list forward and change only what the story changes: add the new part with `cue` (or `from`), remove what leaves, flip states with actions. Keep positions the same unless something has to make room, since moving nodes draws the eye. Repeat flows (without a cue) so traffic never stops between scenes. Each scene needs at least one visible change: a new node, a state flip, a flow starting, a stat or a chip. Put a `screen` or another type between runs, not inside one; a different type breaks the shot with a blur dissolve.
+
+Limits: nodes 1 to 8, label 18, box text 22, phone text 14, chip 24, stat unit 10, crowd count 2 to 30, queue count 3 to 12, grid count 4 to 14, pipe count 2 to 10. The validator checks ids, overlaps (with labels), nodes that leave the stage band, references in links and actions, and cue order.
+
 ## hook
 
-A huge word or number in marker blue, circled in red, with a red annotation and a sticky note. The big word appears immediately whatever its cue says, so the reel never opens on an empty board.
+A huge word or number drawn as a dotted LED matrix with a blue shimmer sweeping across it, an optional company logo above it, a small annotation pill under it and a card with the key fact. The big word appears immediately whatever its cue says, so the reel never opens on an empty screen.
 
 ```json
 {
@@ -79,9 +151,9 @@ A huge word or number in marker blue, circled in red, with a red annotation and 
 }
 ```
 
-Optional `icon`: a big picture beside the sticky note (the phone that shows the error, the server that crashed); cue key `icon` (any word, default soon after `big`). Add `"iconTone": "bad"` when the thing is broken ("one of your servers dies"): it draws red and gets crossed out. The cover shows the same icon, so pick one that reads on its own.
+Optional `logo`: the path of an image file (PNG, SVG, JPG or WebP; relative paths start at script.json) of the company the hook names, drawn 150 px tall above the big word. Use the file the person gave you; download one only with the person's OK (name the file, the source and the size when asking). Optional `icon`: a picture beside the card (the phone that shows the error, the server that crashed); cue key `icon` (any word, default soon after `big`). Add `"iconTone": "bad"` when the thing is broken ("one of your servers dies"): it draws red and gets crossed out. The cover shows the same icon, so pick one that reads on its own.
 
-`big` 1 to 8 chars (shorter is bigger: a number, an acronym, a short word). The size and the red circle follow the real width of the text, so "3 AM" or "MTTR" fit as well as "429". `annotation` up to 20 chars. `note` up to 60 chars. Cue keys: `annotation`, `note` (in that order), and `big`, which only needs to be a word in the narration because the big word is drawn first anyway.
+`big` 1 to 8 chars (shorter is bigger: a number, an acronym, a short word). The size follows the real width of the text, so "3 AM" or "MTTR" fit as well as "429". `annotation` up to 20 chars. `note` up to 60 chars. Cue keys: `annotation`, `note` (in that order), and `big`, which only needs to be a word in the narration because the big word is drawn first anyway.
 
 ## define
 
@@ -507,6 +579,44 @@ The analogy, drawn. Two or three rows: the everyday thing on the left, the tech 
 
 ---
 
+## clip
+
+A real video clip, full screen, used as is by default (no crop, no edits, `zoom: [1, 1]`; see hook-stealing.md): the borrowed viral hook that opens the reel, a callback to it in the middle, or the ending loop. Read `references/hook-stealing.md` first. The build cuts the clip with ffmpeg (keeping its own sound), so the scene only draws on top of it: stamps, heart marks, a slow push-in, and a zoom into the next scene.
+
+```json
+{
+  "type": "clip",
+  "title": "Helicopter helicopter",
+  "clip": "/Users/me/channel/04-like-counter/hook-clip.mp4",
+  "preroll": 4.5,
+  "edit": [{ "play": [0, 4.5] }, { "freeze": 4.45, "for": 30 }],
+  "narration": "Ruko ruko, helicopter ginne mein fail ho aur Meta ka 50 LPA interview yahi poochta hai, 10 lakh likes ek second mein, ginoge kaise?",
+  "zoom": [1, 1.15],
+  "origin": [540, 900],
+  "pops": [
+    { "text": "META: 50 LPA", "cue": "50", "tone": "red", "y": 260 },
+    { "text": "10 LAKH LIKES/SEC", "cue": "likes", "tone": "yellow", "y": 490, "size": 84, "rot": 4 }
+  ],
+  "marks": [{ "icon": "heart", "cue": "ginoge", "points": [[540, 20], [536, 180], [536, 340]], "size": 130 }],
+  "sfx": [{ "kind": "scratch", "at": 4.42 }]
+}
+```
+
+Fields:
+
+- `clip` (required): path of the video file. A clip scene's time runs from the scene start; `at` values are seconds from there.
+- `preroll`: seconds the clip plays alone, with its sound at full volume, before the voice starts. 3 to 6 on the opening clip; 0 on callbacks.
+- `edit`: the clip's timeline, in order. `{"play": [a, b]}` plays source seconds a to b with sound. `{"rewind": [a, b], "over": s}` plays from a back to b (a > b) in s seconds, silent. `{"freeze": t, "for": s}` holds the frame at source second t, silent. After the last step the final frame is held to the end of the scene. Default: play from 0.
+- `crop`: `[top, bottom]` fractions of the height to keep, for example `[0, 0.5]` for the gameplay half of a split-screen reel (drops the facecam). `fit`: `"cover"` (default, fills the frame) or `"blur"` (the whole crop over a blurred copy of itself; use it for a wide shot so nothing important is cut off).
+- `clipVolume` (default 1) before the voice, `duck` (default 0.15) times that while the voice talks. A frozen or rewinding clip is silent anyway. Use `duck: 0.35` on a callback whose sound is the joke.
+- `pops`: stamps, up to 18 characters: `text`, `cue` or `at`, `tone` (`red` for money and stakes, `yellow` for the question or scale, `blue` for the concept name, `white` for a time or place), `y` (top edge in px, 0 to 1920), `x` (centre, default 540), `size` (default 110), `rot` (degrees, default -5), `until` (seconds; hide it so a later stamp can use the space). Each lands with a stamp sound.
+- `marks`: icons popped over points in the frame, one after another: `{"icon": "heart", "cue": "...", "points": [[x, y], ...], "size": 130}`. Points are in 1080x1920 px of the cropped frame; read them off a gridded frame grab (`ffmpeg ... -vf scale=540:960,drawgrid=w=54:h=96:c=red@0.5`, then double them).
+- `sfx`: extra sounds: `{"kind": "scratch" | "rewind" | "stamp" | "pop" | "whoosh" | "tick", "at": s}` or with `cue`.
+- `grey`: `{"at": s}` or `{"cue": "..."}` drains the colour (the "this is serious now" beat after a rewind).
+- `zoom`: `[from, to]` scale over the scene (default `[1, 1.08]`), around `origin` `[x, y]`. `exit`: `"zoom"` (default) pushes into the frame and fades to the board at the end; `"none"` for the last scene.
+
+Captions over a clip get white backgrounds so they read over video. Keep stamps away from the caption band (y 1380 to 1530) and from the clip's own on-screen text.
+
 ## Icons
 
 Every `icon` field takes one of these names. `references/icons.jpg` shows them all; look at it once before choosing. The validator rejects unknown names and suggests the closest.
@@ -523,7 +633,7 @@ Every `icon` field takes one of these names. `references/icons.jpg` shows them a
 | Tools and actions | `gear`, `wheel`, `plug`, `balance`, `funnel`, `trash`, `upload`, `download`, `sync`, `rocket`, `food`, `scissors`, `split`, `tag`, `dice` |
 | Shapes | `tree` (a data tree: root and children), `ring` (nodes on a circle: a hash ring, a round robin) |
 
-Pick the icon a beginner would draw for the thing: a request is a `mail` or `phone` tap, a cache is a `bolt`, a log is a `book`, an offset is a `bookmark`, a load balancer is a `balance`, a queue is a `queue`, an image is `layers`, a registry is a `warehouse`, a replica is a `copy`, a pod is a `box`, a broadcast is a `megaphone`, AI is a `brain`, a crash is `fire`, a slow thing is an `hourglass`, a lookup or address book (DNS) is `contacts`, an address, label or key is a `tag`, a hierarchy or index is a `tree`, sharding or splitting is `split`, cutting or pruning is `scissors`, randomness or sampling is `dice`, a hash ring is `ring`. A server that died is `server` with `"tone": "bad"` on a node or `"iconTone": "bad"` on a hook. Icons are generic drawings: never try to draw a company logo, and name the product in the label instead.
+Pick the icon a beginner would draw for the thing: a request is a `mail` or `phone` tap, a cache is a `bolt`, a log is a `book`, an offset is a `bookmark`, a load balancer is a `balance`, a queue is a `queue`, an image is `layers`, a registry is a `warehouse`, a replica is a `copy`, a pod is a `box`, a broadcast is a `megaphone`, AI is a `brain`, a crash is `fire`, a slow thing is an `hourglass`, a lookup or address book (DNS) is `contacts`, an address, label or key is a `tag`, a hierarchy or index is a `tree`, sharding or splitting is `split`, cutting or pruning is `scissors`, randomness or sampling is `dice`, a hash ring is `ring`. A server that died is `server` with `"tone": "bad"` on a node or `"iconTone": "bad"` on a hook. Icons are generic drawings: never try to draw a company logo, and name the product in the label instead. A real logo image goes only in the hook, through its `logo` field.
 
 | Scene | Icon fields |
 |---|---|
@@ -549,6 +659,7 @@ Pick the icon a beginner would draw for the thing: a request is a `mail` or `pho
 
 | Type | Main limits |
 |---|---|
+| stage | 1 to 8 nodes, label 18, box text 22, phone text 14, chip 24, crowd 2 to 30, queue 3 to 12, zoom 0.85 to 1.3 |
 | hook | big 8, annotation 20, note 60 |
 | define | term 20, definition 110, examples 3 x 16, analogy 70 |
 | stat | value 7, label 40, note 60 |
@@ -568,5 +679,6 @@ Pick the icon a beginner would draw for the thing: a request is a `mail` or `pho
 | array | 3 to 10 values x 4 (3 above 8 cells), 1 to 6 steps, say 34, markLabel 12, label 26, note 60 |
 | ring | 1 to 5 servers, 1 to 6 keys, labels 10, 1 to 3 steps, say 34, note 60 |
 | bars | 2 to 5 bars, label 14 (10 with icon), unit 4, label 40, note 60 |
+| clip | pops 18 chars, preroll 0 to 8 s |
 
 `tools/validate.mjs` enforces all of these and explains each failure.

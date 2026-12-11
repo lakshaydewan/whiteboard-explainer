@@ -68,7 +68,17 @@ export class Cuer {
   }
 }
 
-export const SceneCtx = createContext<{ scene: Scene; fps: number; lead: number; index: number; total: number }>(
+export const SceneCtx = createContext<{
+  scene: Scene;
+  fps: number;
+  lead: number;
+  index: number;
+  total: number;
+  // Every scene of the reel and the frame each one starts at, for scenes that continue
+  // from the one before (stage) and for motion that runs across cuts.
+  scenes?: Scene[];
+  starts?: number[];
+}>(
   null as never,
 );
 export const useScene = () => useContext(SceneCtx);

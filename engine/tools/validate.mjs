@@ -76,17 +76,20 @@ if (!doc.post || !Array.isArray(doc.post.hashtags) || doc.post.hashtags.length <
 // The glossary: every term a beginner might not know, with the plain words used to explain it.
 // Writing it forces the script to explain each buzzword before relying on it.
 if (!Array.isArray(doc.terms) || doc.terms.length === 0) warn("terms", 'list the jargon this video uses, like [{ "term": "partition", "plain": "one slice of a topic, stored on one server" }]. Every term must be explained in the narration the first time it is said');
-const TYPES = ["hook", "define", "stat", "list", "takeaway", "flow", "cluster", "cycle", "compare", "code", "bucket", "traffic", "meter", "screen", "uses", "analogy", "array", "ring", "bars"];
+const TYPES = ["hook", "define", "stat", "list", "takeaway", "flow", "cluster", "cycle", "compare", "code", "bucket", "traffic", "meter", "screen", "uses", "analogy", "array", "ring", "bars", "clip", "stage"];
 const scenes = doc.scenes;
-if (arr("scenes", scenes, 5, 16)) {
-  if (!["hook", "stat", "define", "meter", "screen"].includes(scenes[0]?.type)) err("scenes[0]", "the first scene must be a hook, stat, meter, screen or define scene");
-  if (scenes[scenes.length - 1]?.type !== "takeaway") err(`scenes[${scenes.length - 1}]`, "the last scene must be a takeaway scene");
+if (arr("scenes", scenes, 5, doc.audio ? 18 : 16)) {
+  if (!["hook", "stat", "define", "meter", "screen", "clip", "stage"].includes(scenes[0]?.type)) err("scenes[0]", "the first scene must be a hook, stat, meter, screen, define, stage or clip scene");
+  const lastReal = scenes[scenes.length - 1]?.type === "clip" ? scenes[scenes.length - 2] : scenes[scenes.length - 1];
+  if (lastReal?.type !== "takeaway") err(`scenes[${scenes.length - 1}]`, "the last scene must be a takeaway scene (a short clip callback may follow it)");
   let total = 0;
   let spokenTotal = 0;
   scenes.forEach((s, i) => {
     const w = `scenes[${i}] (${s.type})`;
     if (!TYPES.includes(s.type)) return err(w, `unknown type "${s.type}". Use one of: ${TYPES.join(", ")}`);
     text(`${w}.title`, s.title, 34, { min: 3 });
+    text(`${w}.step`, s.step, 18, { required: false });
+    if (s.logo !== undefined && s.type !== "hook") warn(`${w}.logo`, "only the hook scene shows a logo; it is ignored here");
     if (!str(s.narration)) return err(`${w}.narration`, "is required");
     const n = words(s.narration).length;
     total += n;
@@ -98,7 +101,7 @@ if (arr("scenes", scenes, 5, 16)) {
     if (n < 6) err(`${w}.narration`, `has ${n} words; a scene needs at least 6`);
     if (n > 50) err(`${w}.narration`, `has ${n} words, max 50. Split it into two scenes`);
     else if (n > 36) warn(`${w}.narration`, `has ${n} words; scenes over 36 words feel slow. Split it into two scenes with two pictures`);
-    if (i === 0 && n > 22) warn(`${w}.narration`, `the hook has ${n} words; keep it under 22 so the first cut comes within 6 seconds`);
+    if (i === 0 && n > 22 && s.type !== "clip" && !doc.audio) warn(`${w}.narration`, `the hook has ${n} words; keep it under 22 so the first cut comes within 6 seconds`);
     if (/[—–]/.test(s.narration)) err(`${w}.narration`, "contains a dash character; use a comma or a full stop (TTS pauses oddly on dashes)");
     if (/[()\[\]{}*_#`]/.test(s.narration)) err(`${w}.narration`, "contains brackets or markdown symbols; narration is read aloud, write it as speech");
 
@@ -183,6 +186,15 @@ if (arr("scenes", scenes, 5, 16)) {
         text(`${w}.annotation`, s.annotation, 20, { required: false });
         text(`${w}.note`, s.note, 60, { required: false });
         if (s.iconTone !== undefined && s.iconTone !== "bad") err(`${w}.iconTone`, 'must be "bad" (draws the icon red and crossed out) or left out');
+        if (s.logo !== undefined) {
+          // A company logo image the person supplied (PNG or SVG), shown above the big word.
+          if (!str(s.logo)) err(`${w}.logo`, "must be the path of an image file");
+          else {
+            const lp = s.logo.startsWith("/") ? s.logo : new URL(s.logo, new URL(".", "file://" + fs.realpathSync(file))).pathname;
+            if (!fs.existsSync(lp)) err(`${w}.logo`, `file not found: ${lp}`);
+            else if (!/\.(png|svg|jpe?g|webp)$/i.test(lp)) err(`${w}.logo`, "must be a PNG, SVG, JPG or WebP file");
+          }
+        }
         break;
       case "define":
         text(`${w}.term`, s.term, 20);
@@ -222,7 +234,7 @@ if (arr("scenes", scenes, 5, 16)) {
           const content = words(s.line).map(norm).filter((x) => x.length > 3);
           const said = new Set(spoken.map((x) => x.slice(0, 5)));
           const miss = content.filter((x) => !said.has(x.slice(0, 5)));
-          if (content.length >= 3 && miss.length / content.length > 0.5) warn(`${w}.line`, `most of the line is not in the narration (${miss.join(", ")}). Put the same sentence on the board that the voice says`);
+          if (!doc.audio && content.length >= 3 && miss.length / content.length > 0.5) warn(`${w}.line`, `most of the line is not in the narration (${miss.join(", ")}). Put the same sentence on the board that the voice says`);
         }
         cueItems(s.checks, "checks");
         break;
@@ -432,6 +444,180 @@ if (arr("scenes", scenes, 5, 16)) {
         cueItems(s.bars, "bars");
         break;
       }
+      case "clip": {
+        // A video clip from a file: the hook reel, or a callback to it. See references/scenes.md, clip.
+        if (!str(s.clip)) err(`${w}.clip`, "is required: the path of the video file");
+        else {
+          const cp = s.clip.startsWith("/") ? s.clip : new URL(s.clip, new URL(".", "file://" + fs.realpathSync(file))).pathname;
+          if (!fs.existsSync(cp)) err(`${w}.clip`, `file not found: ${cp}`);
+        }
+        if (s.edit !== undefined && !Array.isArray(s.edit)) err(`${w}.edit`, "must be a list of steps: {play: [a, b]}, {rewind: [a, b], over}, {freeze: t, for}");
+        (s.edit || []).forEach((st, j) => { if (!st || !("play" in st || "rewind" in st || "freeze" in st)) err(`${w}.edit[${j}]`, "needs play, rewind or freeze"); });
+        (s.pops || []).forEach((p, j) => text(`${w}.pops[${j}].text`, p?.text, 18));
+        if (s.preroll !== undefined && (typeof s.preroll !== "number" || s.preroll < 0 || s.preroll > 8)) err(`${w}.preroll`, "is seconds of clip before the voice starts, 0 to 8");
+        break;
+      }
+      case "stage": {
+        // A living dot diagram; consecutive stage scenes play as one shot. references/scenes.md, stage.
+        const KINDS = ["orb", "crowd", "server", "db", "box", "phone", "queue", "cube", "user", "grid", "signal", "rings", "cloud", "pipe"];
+        const STATES = ["ok", "down", "busy", "active", "dim"];
+        const prev = i > 0 && scenes[i - 1]?.type === "stage" ? scenes[i - 1] : null;
+        const prevIds = new Set((prev?.nodes || []).map((x) => x?.id));
+        const nodes = Array.isArray(s.nodes) ? s.nodes.filter((x) => x && typeof x === "object") : [];
+        if (!arr(`${w}.nodes`, s.nodes, 1, 8)) break;
+        const ids = new Map();
+        // Sizes in px, copied from engine/src/scenes/stage.tsx.
+        const ORB = { sm: 34, md: 56, lg: 80 };
+        const SZ = {
+          cube: { sm: 96, md: 124, lg: 160 },
+          user: { sm: 48, md: 64, lg: 84 },
+          grid: { sm: 18, md: 24, lg: 30 },
+          signal: { sm: 70, md: 95, lg: 120 },
+          rings: { sm: 32, md: 44, lg: 58 },
+          cloud: { sm: 170, md: 220, lg: 280 },
+          pipe: { sm: 240, md: 320, lg: 420 },
+        };
+        const half = (nd) => {
+          const z = SZ[nd.kind]?.[nd.size ?? "md"] ?? SZ[nd.kind]?.md;
+          switch (nd.kind) {
+            case "orb": return [ORB[nd.size] ?? 56, ORB[nd.size] ?? 56];
+            case "crowd": {
+              const n = Math.max(2, Math.min(30, nd.count ?? 12));
+              const cols = n <= 4 ? n : Math.ceil(Math.sqrt(n * 0.8));
+              return [(cols * 62) / 2 + 6, (Math.ceil(n / cols) * 58) / 2 + 4];
+            }
+            case "server": return [90, 66];
+            case "db": return [74, 101];
+            case "cube": return [z * 0.76, z * 0.8];
+            case "user": return [z * 0.78, z * 0.68];
+            case "grid": { const h = ((Math.max(4, Math.min(14, nd.count ?? 8)) - 1) * z) / 2 + 4; return [h, h]; }
+            case "signal": return [z * 0.77, z * 0.52];
+            case "rings": return [z, z];
+            case "cloud": return [z * 0.46, z * 0.28];
+            case "pipe": return [z / 2, 30];
+            case "box": return [Math.max(170, Math.min(320, (nd.text ?? "").length * 17 + 70)) / 2, 52];
+            case "phone": return [62, 114];
+            case "queue": return [Math.max(200, Math.max(3, Math.min(12, nd.count ?? 8)) * 30 + 50) / 2, 32];
+            default: return [60, 60];
+          }
+        };
+        const box = (nd) => {
+          const [hw, hh] = half(nd);
+          const cx = 90 + nd.x * 9;
+          const cy = 590 + nd.y * 7.5;
+          const lab = nd.label ? 50 + (nd.size === "lg" ? 12 : 0) : 0;
+          const labW = nd.label ? (nd.label.length * 14.5) / 2 : 0;
+          return { x0: cx - Math.max(hw, labW), x1: cx + Math.max(hw, labW), y0: cy - hh, y1: cy + hh + lab, cx, cy };
+        };
+        let nodeCursor = 0;
+        nodes.forEach((nd, j) => {
+          const q = `${w}.nodes[${j}]`;
+          if (!str(nd.id)) return err(q, 'needs an "id" (reuse the same id in the next stage scene to keep the node on screen)');
+          if (ids.has(nd.id)) err(q, `duplicate id "${nd.id}"`);
+          ids.set(nd.id, nd);
+          if (!KINDS.includes(nd.kind)) return err(`${q}.kind`, `must be one of: ${KINDS.join(", ")}`);
+          for (const k of ["x", "y"]) if (typeof nd[k] !== "number" || nd[k] < 0 || nd[k] > 100) err(`${q}.${k}`, "must be a number from 0 to 100 (percent across the stage)");
+          text(`${q}.label`, nd.label, 18, { required: false });
+          if (nd.text !== undefined) {
+            if (!["box", "phone"].includes(nd.kind)) warn(`${q}.text`, "only box and phone nodes show text; use label for a name under the node");
+            text(`${q}.text`, nd.text, nd.kind === "phone" ? 14 : 22, { required: false });
+          }
+          if (nd.kind === "box" && !str(nd.text)) err(`${q}.text`, "a box needs its text (what the box is: API, cache, worker)");
+          if (nd.size !== undefined && !["sm", "md", "lg"].includes(nd.size)) err(`${q}.size`, 'must be "sm", "md" or "lg"');
+          if (nd.tone !== undefined && nd.tone !== "blue") err(`${q}.tone`, 'can only be "blue" (the one thing to look at)');
+          if (nd.state !== undefined && !STATES.includes(nd.state)) err(`${q}.state`, `must be one of: ${STATES.join(", ")}`);
+          const CNT = { crowd: [2, 30], queue: [3, 12], grid: [4, 14], pipe: [2, 10] };
+          if (nd.count !== undefined) {
+            const r = CNT[nd.kind];
+            if (!r) warn(`${q}.count`, "only crowd, queue, grid and pipe nodes use count");
+            else if (typeof nd.count !== "number" || nd.count < r[0] || nd.count > r[1]) err(`${q}.count`, `must be a number from ${r[0]} to ${r[1]} for a ${nd.kind}`);
+          }
+          if (nd.style !== undefined && (nd.kind !== "orb" || nd.style !== "rings")) err(`${q}.style`, 'only an orb takes a style, and it can only be "rings"');
+          if (nd.from !== undefined && !prevIds.has(nd.from) && !nodes.some((o) => o.id === nd.from)) err(`${q}.from`, `"${nd.from}" is not a node of this or the previous stage scene`);
+          if (prevIds.has(nd.id) && (prev.nodes.find((o) => o?.id === nd.id)?.kind === nd.kind)) {
+            if (nd.cue) warn(`${q}.cue`, `"${nd.id}" stays on screen from the previous stage scene, so it is already there and the cue does nothing`);
+          } else if (nd.cue !== undefined) {
+            cueOk(`${q}.cue`, nd.cue);
+            const parts = String(nd.cue).split(/\s+/).map(norm).filter(Boolean);
+            let k = -1;
+            for (let a = nodeCursor; a < spoken.length; a++) if (parts.every((p, b) => spoken[a + b] && spoken[a + b].startsWith(p))) { k = a; break; }
+            if (k >= 0) nodeCursor = k + 1;
+            else if (cuePos(nd.cue) >= 0) warn(`${q}.cue`, `"${nd.cue}" is spoken before the previous node's cue; list nodes in the order the narration names them`);
+          }
+          const b = box(nd);
+          if (b.x0 < 50 || b.x1 > 1030) err(q, `"${nd.id}" runs off the side of the frame; move it toward x 50`);
+          if (b.y0 < 585 || b.y1 > 1360) err(q, `"${nd.id}" runs out of the stage band (into the title and number row, or into the captions); move it toward y 50`);
+        });
+        for (let a = 0; a < nodes.length; a++)
+          for (let b2 = a + 1; b2 < nodes.length; b2++) {
+            const A = nodes[a];
+            const B = nodes[b2];
+            if (!KINDS.includes(A.kind) || !KINDS.includes(B.kind) || typeof A.x !== "number" || typeof B.x !== "number") continue;
+            const p = box(A);
+            const q = box(B);
+            if (p.x0 < q.x1 + 24 && q.x0 < p.x1 + 24 && p.y0 < q.y1 + 16 && q.y0 < p.y1 + 16) err(`${w}.nodes`, `"${A.id}" and "${B.id}" overlap (with their labels); move them apart`);
+          }
+        if (nodes.filter((x) => x.tone === "blue").length > 1) warn(`${w}.nodes`, "more than one blue node; blue marks the one thing to look at");
+        (Array.isArray(s.links) ? s.links : []).forEach((l, j) => {
+          const q = `${w}.links[${j}]`;
+          if (!l || !ids.has(l.from) || !ids.has(l.to)) return err(q, 'needs "from" and "to" naming nodes of this scene');
+          cueOk(`${q}.cue`, l.cue);
+          if (l.state !== undefined && l.state !== "broken") err(`${q}.state`, 'can only be "broken"');
+        });
+        let cur = 0;
+        (Array.isArray(s.do) ? s.do : []).forEach((a, j) => {
+          const q = `${w}.do[${j}]`;
+          if (!a || typeof a !== "object") return err(q, "must be an action object");
+          const kinds = ["flow", "chip", "stat", "fill"].filter((k) => a[k] !== undefined).concat(a.state !== undefined ? ["state"] : []);
+          if (kinds.length !== 1) return err(q, "needs exactly one of: flow, state (with node or link), chip, stat, fill (with queue)");
+          if (a.cue !== undefined) {
+            cueOk(`${q}.cue`, a.cue);
+            const parts = String(a.cue).split(/\s+/).map(norm).filter(Boolean);
+            let k = -1;
+            for (let x = cur; x < spoken.length; x++) if (parts.every((p, b) => spoken[x + b] && spoken[x + b].startsWith(p))) { k = x; break; }
+            if (k >= 0) cur = k + 1;
+            else if (cuePos(a.cue) >= 0) warn(`${q}.cue`, `"${a.cue}" is spoken before the previous action's cue; list actions in narration order`);
+          }
+          if (a.until !== undefined) cueOk(`${q}.until`, a.until);
+          if (a.flow) {
+            const f = a.flow;
+            if (!ids.has(f.from)) err(`${q}.flow.from`, `"${f.from}" is not a node of this scene`);
+            const to = Array.isArray(f.to) ? f.to : [f.to];
+            if (!to.length || to.some((t) => !ids.has(t))) err(`${q}.flow.to`, "must name a node of this scene, or a list of them (round robin)");
+            if (f.via !== undefined && !ids.has(f.via)) err(`${q}.flow.via`, `"${f.via}" is not a node of this scene`);
+            if (f.rate !== undefined && (typeof f.rate !== "number" || f.rate < 0.5 || f.rate > 12)) err(`${q}.flow.rate`, "is packets a second, 0.5 to 12");
+            if (f.until !== undefined) err(`${q}.flow.until`, "put until on the action, next to cue");
+            const at = cuePos(a.cue);
+            if (at >= 0 && spoken.length && at / spoken.length > 0.7) warn(`${q}.cue`, `the flow starts ${Math.round((at / spoken.length) * 100)}% into the narration, so it barely plays; start it earlier`);
+          } else if (a.state !== undefined) {
+            if (a.node !== undefined) {
+              if (!ids.has(a.node)) err(`${q}.node`, `"${a.node}" is not a node of this scene`);
+              if (!STATES.includes(a.state)) err(`${q}.state`, `must be one of: ${STATES.join(", ")}`);
+            } else if (a.link !== undefined) {
+              const [x, y] = String(a.link).split(">");
+              if (!(s.links || []).some((l) => l && ((l.from === x && l.to === y) || (l.from === y && l.to === x)))) err(`${q}.link`, 'must be "from>to" of a link in this scene');
+              if (!["broken", "ok"].includes(a.state)) err(`${q}.state`, 'a link state is "broken" or "ok"');
+            } else err(q, "a state action needs node or link");
+          } else if (a.chip !== undefined) {
+            text(`${q}.chip`, a.chip, 24);
+            if (!ids.has(a.near)) err(`${q}.near`, "must name the node the chip sits next to");
+            if (a.side !== undefined && !["above", "below"].includes(a.side)) err(`${q}.side`, 'must be "above" or "below"');
+          } else if (a.stat !== undefined) {
+            if (typeof a.stat !== "number") err(`${q}.stat`, "must be a number");
+            if (a.from !== undefined && typeof a.from !== "number") err(`${q}.from`, "must be a number");
+            text(`${q}.unit`, a.unit, 10, { required: false });
+            if (typeof a.stat === "number" && Math.round(a.stat).toLocaleString("en-IN").length > 9) err(`${q}.stat`, "is too long to show; use a smaller unit (2.4 with unit \"lakh/s\")");
+          } else if (a.fill !== undefined) {
+            if (!ids.has(a.queue) || ids.get(a.queue)?.kind !== "queue") err(`${q}.queue`, "must name a queue node");
+            if (typeof a.fill !== "number" || a.fill < 0) err(`${q}.fill`, "must be how many slots are full");
+          }
+        });
+        if (!(s.do || []).some((a) => a && (a.flow || a.state || a.stat !== undefined || a.fill !== undefined)) && !nodes.some((x) => !prevIds.has(x.id)))
+          warn(w, "nothing happens in this stage scene: no new node, flow, state change, stat or fill. Give it one change the viewer can see");
+        if (s.zoom !== undefined && (typeof s.zoom !== "number" || s.zoom < 0.85 || s.zoom > 1.3)) err(`${w}.zoom`, "must be 0.85 to 1.3");
+        if (s.focus !== undefined && !ids.has(s.focus)) err(`${w}.focus`, "must name a node of this scene");
+        break;
+      }
       case "meter":
         text(`${w}.label`, s.label, 40);
         if (typeof s.to !== "number") err(`${w}.to`, "must be a number (where the counter ends)");
@@ -470,16 +656,25 @@ if (arr("scenes", scenes, 5, 16)) {
     });
   }
   const secs = spokenTotal / 2.95; // about 2.95 spoken words a second on rendered reels (round 7: 320 words gave 106 to 112 s)
-  if (total > 380) err("narration", `${total} words in total (about ${Math.round(secs)} s). Cut it to 250 to 320 words`);
-  else if (total > 320 || total < 200 || secs > 113) warn("narration", `${total} words in total (about ${Math.round(secs)} s spoken); aim for 250 to 320 words, 85 to 110 seconds`);
+  if (doc.audio) {
+    // The length comes from the supplied audio; build.sh measures it. Check the format instead.
+    if (scenes[0]?.type !== "clip") warn("scenes[0]", "supplied-audio reels open on a clip scene: a borrowed hook that plays alone for 3 to 6 s (references/hook-stealing.md)");
+    if (scenes.length < 12) warn("scenes", `${scenes.length} scenes; a 60 to 80 s reel needs 13 to 16 so the picture changes every 3 to 6 s`);
+  } else if (total > 380) err("narration", `${total} words in total (about ${Math.round(secs)} s). Cut it to 250 to 320 words`);
+  else if (!doc.audio && (total > 320 || total < 200 || secs > 113)) warn("narration", `${total} words in total (about ${Math.round(secs)} s spoken); aim for 250 to 320 words, 85 to 110 seconds`);
   if (!scenes.some((x) => x.type === "screen")) warn("scenes", "no screen scene. Show the idea happening in a real product the viewer knows (references/writing.md, the arc steps 2 and 8)");
-  if (!scenes.some((x) => x.type === "uses")) warn("scenes", "no uses scene. Before the takeaway, show 2 to 4 real products that use this and what for");
+  if (!doc.audio && !scenes.some((x) => x.type === "uses")) warn("scenes", "no uses scene. Before the takeaway, show 2 to 4 real products that use this and what for");
   if (scenes.filter((x) => x.type === "code").length > 1) warn("scenes", "more than one code scene; code is text on the board, so keep at most one and make the rest pictures");
   const last = scenes[scenes.length - 1];
   if (last?.type === "takeaway" && !last.recap) warn(`scenes[${scenes.length - 1}] (takeaway)`, 'add "recap": 2 to 4 icons that replay the story (problem, idea, result), so the ending is a picture too');
-  const moving = scenes.filter((x) => ["bucket", "traffic", "meter", "array", "ring"].includes(x.type)).length;
-  if (moving === 0) warn("scenes", "no animated scene (bucket, traffic, meter, array or ring). Use at least one where the idea has moving parts; it is what makes the reel feel alive");
-  console.log(`narration: ${total} words, about ${Math.round(secs)} seconds`);
+  const moving = scenes.filter((x) => ["bucket", "traffic", "meter", "array", "ring", "stage"].includes(x.type)).length;
+  if (moving === 0) warn("scenes", "no animated scene (stage, bucket, traffic, meter, array or ring). Use at least one where the idea has moving parts; it is what makes the reel feel alive");
+  // The look is built on stage runs: the diagram stays and changes instead of cutting away.
+  let run = 0;
+  let best = 0;
+  scenes.forEach((x) => { run = x.type === "stage" ? run + 1 : 0; best = Math.max(best, run); });
+  if (best < 3) warn("scenes", `the longest run of stage scenes is ${best}. Tell the mechanism as one run of 3 to 6 stage scenes that keep their node ids, so the diagram moves and changes instead of cutting (references/scenes.md, stage)`);
+  console.log(doc.audio ? `narration: ${total} words (the length comes from the supplied audio)` : `narration: ${total} words, about ${Math.round(secs)} seconds`);
 }
 
 warns.forEach((w) => console.log(`WARN  ${w}`));

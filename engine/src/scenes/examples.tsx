@@ -72,7 +72,7 @@ export const Screen: React.FC = () => {
         {/* top bar: traffic lights and URL for a browser, a notch and app name for a phone */}
         <div style={{ height: barH, borderBottom: `4px solid ${colors.ink}`, display: "flex", alignItems: "center", gap: 14, padding: "0 26px", boxSizing: "border-box", justifyContent: phone ? "center" : "flex-start" }}>
           {phone ? (
-            <div style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: 42, color: colors.ink, letterSpacing: -0.8 }}>{s.app}</div>
+            <div style={{ fontFamily: fonts.display, fontWeight: 600, fontSize: 42, color: colors.ink, letterSpacing: -0.8 }}>{s.app}</div>
           ) : (
             <>
               {[colors.red, colors.highlight, colors.grid].map((col, i) => (
@@ -124,10 +124,10 @@ export const Screen: React.FC = () => {
               transform: `scale(${0.85 + 0.15 * pulse}) rotate(-1.5deg)`,
               padding: "12px 30px",
               borderRadius: 40,
-              border: `4px solid ${statusBad ? colors.red : colors.blue}`,
-              background: statusBad ? "#FDECEA" : "#EAF0FD",
+              border: `1.5px solid ${statusBad ? colors.red : colors.blue}`,
+              background: statusBad ? "rgba(142,142,147,0.14)" : "rgba(47,143,255,0.14)",
               fontFamily: fonts.display,
-              fontWeight: 800,
+              fontWeight: 600,
               fontSize: fitSize(s.status, W - 120, 40, 28, 0.55),
               color: statusBad ? colors.red : colors.blue,
               whiteSpace: "nowrap",
@@ -211,7 +211,7 @@ export const Uses: React.FC = () => {
               </div>
             ) : null}
             <div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
-              <div style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: fitSize(it.name, textW, cols === 1 ? 68 : 58, 34, 0.56), color: i === 0 ? colors.blue : colors.ink, letterSpacing: -1.5, lineHeight: 1 }}>{it.name}</div>
+              <div style={{ fontFamily: fonts.display, fontWeight: 600, fontSize: fitSize(it.name, textW, cols === 1 ? 68 : 58, 34, 0.56), color: i === 0 ? colors.blue : colors.ink, letterSpacing: -1.5, lineHeight: 1 }}>{it.name}</div>
               <div style={{ fontFamily: fonts.hand, fontWeight: 700, fontSize: fitSize(it.use, cols === 1 ? textW : textW * 2, cols === 1 ? 46 : 40, 28, 0.5), color: colors.dim, lineHeight: 1.15 }}>{it.use}</div>
             </div>
           </div>

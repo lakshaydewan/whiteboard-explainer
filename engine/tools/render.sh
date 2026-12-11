@@ -6,6 +6,7 @@
 #   <slug>.srt   captions as a separate file
 #   cover.png    cover image
 #   post.md      Instagram caption, hashtags and the full narration script
+#   <slug>-ig.mp4  the same video re-encoded under 10 MB, for uploading through a browser
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -35,19 +36,25 @@ Path(f"out/{slug}/post.md").write_text("\n".join(lines))
 EOF
 
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/$SLUG.mp4")
+# Upload copy under 10 MB: browser upload tools refuse bigger files, and Instagram re-encodes anyway.
+VBIT=$(python3 -c "print(max(500, int(9.3 * 8 * 1024 * 1024 / $DUR / 1000) - 140))")
+ffmpeg -v error -y -i "$OUT/$SLUG.mp4" -c:v libx264 -preset slow -b:v ${VBIT}k -maxrate $((VBIT * 3 / 2))k -bufsize $((VBIT * 3))k -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart "$OUT/$SLUG-ig.mp4"
+IGSIZE=$(stat -f%z "$OUT/$SLUG-ig.mp4" 2>/dev/null || stat -c%s "$OUT/$SLUG-ig.mp4")
+[ "$IGSIZE" -lt 10000000 ] || echo "WARN $SLUG-ig.mp4 is $IGSIZE bytes, over the 10 MB upload limit"
 SIZE=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$OUT/$SLUG.mp4")
 AUD=$(ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 "$OUT/$SLUG.mp4")
 [ -n "$AUD" ] || { echo "ERROR the video has no audio track"; exit 1; }
 if [ -n "$DEST" ]; then
   mkdir -p "$DEST"
-  cp "$OUT/$SLUG.mp4" "$OUT/$SLUG.srt" "$OUT/cover.png" "$OUT/post.md" "$DEST/"
+  cp "$OUT/$SLUG.mp4" "$OUT/$SLUG-ig.mp4" "$OUT/$SLUG.srt" "$OUT/cover.png" "$OUT/post.md" "$DEST/"
   cp "$OUT/preview/contact.jpg" "$DEST/storyboard.jpg" 2>/dev/null || true
   cp "videos/$SLUG/script.json" "$DEST/script.json" 2>/dev/null || true
   cp "$OUT/preview/motion.jpg" "$DEST/motion.jpg" 2>/dev/null || true
   # The copy in the destination is the deliverable; drop the workspace copy to save disk.
-  rm -f "$OUT/$SLUG.mp4" "$OUT/preview/raw"/*.jpeg
+  rm -f "$OUT/$SLUG.mp4" "$OUT/$SLUG-ig.mp4" "$OUT/preview/raw"/*.jpeg
   echo "OK copied to $DEST"
   echo "OK $DEST/$SLUG.mp4  ${SIZE}  ${DUR}s  audio:${AUD}"
+  echo "OK $DEST/$SLUG-ig.mp4  upload copy, $((IGSIZE / 1000)) KB"
 else
   echo "OK $ROOT/$OUT/$SLUG.mp4  ${SIZE}  ${DUR}s  audio:${AUD}"
 fi

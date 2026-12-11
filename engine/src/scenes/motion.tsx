@@ -7,6 +7,7 @@ import { Sticky, WriteOn, fitSize } from "../ui/Marker";
 import { Orb, Pulse, Slot, clamp01, easeInOut, lerp, qpt, sketchPillD, spawnTimes } from "../ui/Orbs";
 import { Canvas, DrawPath, Mark, SketchEllipse, SketchRect } from "../ui/Sketch";
 import { Icon } from "../ui/Icons";
+import { DotText, dotTextWidth } from "../ui/DotText";
 
 // Animated scenes: orbs move through a sketched system the whole time the scene is on screen.
 // Everything is computed from the frame number, so renders are deterministic.
@@ -192,12 +193,12 @@ export const Bucket: React.FC = () => {
 
       {/* labels */}
       <div style={{ position: "absolute", left: 60, top: 190, width: 250 }}>
-        <WriteOn at={tB + 4} style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: fitSize(s.label, 500, 46, 34, 0.56, 2), lineHeight: 1.02, color: colors.ink, letterSpacing: -1 }}>
+        <WriteOn at={tB + 4} style={{ fontFamily: fonts.display, fontWeight: 600, fontSize: fitSize(s.label, 500, 46, 34, 0.56, 2), lineHeight: 1.02, color: colors.ink, letterSpacing: -1 }}>
           {s.label}
         </WriteOn>
       </div>
       <div style={{ position: "absolute", left: 60, top: 300, width: 250, opacity: shown }}>
-        <div style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: 96, lineHeight: 1, color: count === 0 && frame > tS ? colors.red : colors.blue, letterSpacing: -3 }}>
+        <div style={{ fontFamily: fonts.dot, fontWeight: 700, fontSize: 96, lineHeight: 1, color: count === 0 && frame > tS ? colors.red : colors.ink, letterSpacing: 0 }}>
           {count}
           <span style={{ fontSize: 44, color: colors.dim, letterSpacing: -1 }}> / {cap}</span>
         </div>
@@ -478,7 +479,7 @@ export const Traffic: React.FC = () => {
       >
         <WriteOn
           at={tMid + 6}
-          style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: fitSize(s.middle?.label ?? "", !queue && s.middle?.icon ? 290 : 380, 46, 28, 0.56), color: colors.blue, letterSpacing: -0.8 }}
+          style={{ fontFamily: fonts.display, fontWeight: 600, fontSize: fitSize(s.middle?.label ?? "", !queue && s.middle?.icon ? 290 : 380, 46, 28, 0.56), color: colors.blue, letterSpacing: -0.8 }}
         >
           {s.middle?.label}
         </WriteOn>
@@ -561,8 +562,8 @@ export const Meter: React.FC = () => {
 
   return (
     <>
-      <div style={{ position: "absolute", left: 0, width: 1080, top: 20, textAlign: "center", opacity: shown }}>
-        <div style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: fitSize(text, 900, 200, 110, 0.6), lineHeight: 1, letterSpacing: -6, color: over ? colors.red : colors.blue }}>{text}</div>
+      <div style={{ position: "absolute", left: 0, width: 1080, top: 10, display: "flex", justifyContent: "center", opacity: shown }}>
+        <DotText text={text} size={Math.round(Math.max(110, Math.min(165, 880 / Math.max(0.01, dotTextWidth(text, 100) / 100))))} at={tStart - 6} tone={over ? "dim" : "ink"} />
       </div>
       <div style={{ position: "absolute", left: 90, width: 900, top: 238, textAlign: "center" }}>
         <WriteOn at={tStart} style={hand(46, colors.ink)}>
@@ -710,7 +711,7 @@ export const ArrayScan: React.FC = () => {
         const isFound = found && marks.includes(i) && frame >= tS[cur] + 6;
         return (
           <div key={i} style={{ position: "absolute", left: X0 + cw * i, width: cw, top: CY, height: CH, display: "flex", alignItems: "center", justifyContent: "center", opacity: s.reveal ? prog(frame, reached(i), 6) : prog(frame, tArr + i * 2 + 4, 6) }}>
-            <div style={{ fontFamily: fonts.display, fontWeight: 800, fontSize: vSize, color: isFound ? colors.card : out ? colors.dim : colors.ink, opacity: out ? 0.55 : 1 }}>{v}</div>
+            <div style={{ fontFamily: fonts.display, fontWeight: 600, fontSize: vSize, color: isFound ? colors.card : out ? colors.dim : colors.ink, opacity: out ? 0.55 : 1 }}>{v}</div>
           </div>
         );
       })}

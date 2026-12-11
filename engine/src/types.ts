@@ -7,7 +7,7 @@ export type Word = {
 };
 
 export type CaptionWord = { t: string; s: number; e: number }; // absolute frames
-export type CaptionPage = { s: number; e: number; words: CaptionWord[] };
+export type CaptionPage = { s: number; e: number; words: CaptionWord[]; dark?: boolean }; // dark: over a video clip
 
 export type Scene = {
   id: string;
